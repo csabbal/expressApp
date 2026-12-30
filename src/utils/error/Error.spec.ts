@@ -1,6 +1,6 @@
 import { expect } from 'chai'
 import sinon, { SinonSandbox, SinonStub } from 'sinon'
-import { ConflictError, errorHandlerMiddleware, NotFoundError } from './Error'
+import { ConflictError, errorHandlerMiddleware, ForbiddenError, NotFoundError } from './Error'
 
 describe('ConflictError', () => {
     describe('sendJSONResponse', () => {
@@ -89,5 +89,16 @@ describe('errorHandlerMiddleware', () => {
         await errorHandlerMiddleware(error, {} as any, res, next as any)
 
         expect(sendJSONResponseStub.calledOnceWith(res)).to.be.true
+    })
+
+    it('should answer 403 with the public message to a ForbiddenError', async () => {
+        const json = sandbox.stub()
+        const res = { status: sandbox.stub().returns({ json }) } as any
+
+        const error = new ForbiddenError('user 1 is not the author', 'not yours')
+        await errorHandlerMiddleware(error, {} as any, res, next as any)
+
+        expect(res.status.calledOnceWith(403)).to.be.true
+        expect(json.args[0][0]).to.deep.include({ status: 403, message: 'not yours' })
     })
 })

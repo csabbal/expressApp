@@ -48,6 +48,30 @@ export class ConflictError extends Error {
 }
 
 /**
+ * ForbiddenError class will be instantiated when the caller is authenticated but is not
+ * allowed to act on this resource - e.g. a user deleting someone else's review
+ */
+export class ForbiddenError extends Error {
+    readonly publicMessage: string
+
+    constructor(message: string, publicInformation?: string, stack?: string) {
+        super(message)
+        this.name = 'ForbiddenError'
+        this.publicMessage = publicInformation ?? message
+        this.stack = stack
+    }
+
+    sendJSONResponse(res: express.Response) {
+        res.status(403).json({
+            success: false,
+            status: 403,
+            message: this.publicMessage,
+            stack: process.env.NODE_ENV === 'development' ? this.stack : {}
+        })
+    }
+}
+
+/**
  * NotFoundError class will be instantiated when the requested resource does not exist
  */
 export class NotFoundError extends Error {
@@ -108,6 +132,8 @@ export async function errorHandlerMiddleware(err: any, req: Request, res: Respon
         err.sendJSONResponse(res)
     } else if (err instanceof ConflictError) {
         err.sendJSONResponse(res)
+    } else if (err instanceof ForbiddenError) {
+        err.sendJSONResponse(res)
     } else if (err instanceof NotFoundError) {
         err.sendJSONResponse(res)
     } else {
@@ -115,5 +141,3 @@ export async function errorHandlerMiddleware(err: any, req: Request, res: Respon
         error.sendJSONResponse(res, errStatus)
     }
 }
-
-

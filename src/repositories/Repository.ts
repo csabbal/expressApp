@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import { FindOptions, IEntity, IRepository } from '../types/repositories'
+import { FindOptions, IEntity, IRepository, NumericKeys } from '../types/repositories'
 import { component, describe, info, loggedMethod } from '@flowstory/node'
 
 /**
@@ -14,15 +14,21 @@ import { component, describe, info, loggedMethod } from '@flowstory/node'
 })
 export class Repository<T extends IEntity = IEntity> implements IRepository<T> {
 
+    /**
+     * the fields the filter never searches, e.g. secrets that must not be guessable through it
+     */
+    protected unfilterableFields: string[] = []
+
     constructor(protected model: mongoose.Model<T>) { }
 
-    getFindParams(otherFindParams: { filter: string }) {
+    getFindParams(otherFindParams: { filter?: string }) {
         const stringFields:string[] = []
         const numberFields:string[] = []
-        const filter = otherFindParams.filter
+        // the filter is searched for as plain text, so its regex characters are escaped
+        const filter = otherFindParams.filter?.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         if (!filter) return {}
        this.model.schema.eachPath((path, schemaType) => {
-        if (["_id", "__v"].includes(path)) return
+        if (["_id", "__v", ...this.unfilterableFields].includes(path)) return
 
         if (schemaType.instance === "String") {
             stringFields.push(path)
@@ -74,6 +80,17 @@ export class Repository<T extends IEntity = IEntity> implements IRepository<T> {
         return await query.exec()
     }
 
+    @loggedMethod('counts the matching documents')
+    async count(data?: Partial<T>): Promise<number> {
+        return await this.model.countDocuments(data as any)
+    }
+
+    @loggedMethod('counts documents by text filter')
+    async countWithParams(data?: FindOptions<T>, scope?: Partial<T>): Promise<number> {
+        const findParams = { ...scope, ...this.getFindParams({ filter: data?.filter }) }
+        return await this.model.countDocuments(findParams as any)
+    }
+
     @loggedMethod('finds one matching document')
     async findOne(data: Partial<T>): Promise<T | null> {
         return await this.model.findOne(data)
@@ -92,5 +109,17 @@ export class Repository<T extends IEntity = IEntity> implements IRepository<T> {
     @loggedMethod('deletes one matching document')
     async deleteOne(filter: Partial<T>): Promise<T | null> {
         return await this.model.findOneAndDelete(filter)
+    }
+
+    /**
+     * Adds by to a numeric field of the matching document with $inc, atomically on the server,
+     * so concurrent increments are never lost the way a read-modify-write would lose them
+     * @param {Partial<T>} filter
+     * @param {NumericKeys<T>} field
+     * @param {number} by defaults to 1
+     */
+    @loggedMethod('adds to a number field of one document')
+    async increment(filter: Partial<T>, field: NumericKeys<T>, by = 1): Promise<void> {
+        await this.model.updateOne(filter as any, { $inc: { [field]: by } } as any)
     }
 }
