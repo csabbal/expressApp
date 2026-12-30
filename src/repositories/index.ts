@@ -1,13 +1,7 @@
 import dotenv from 'dotenv'
-import { PermissionModel } from "../entities/Permissions.schema"
-import { UserModel } from "../entities/User.schema"
 import { MovieModel } from "../entities/Movie.schema"
-import { UserPermissionsModel } from "../entities/UserPermissions.schema"
 import { FileModel } from "../entities/File.schema"
-import { PermissionRepository } from "./Permission.repository"
-import { UserRepository } from "./User.repository"
 import { MovieRepository } from "./Movie.repository"
-import { UserPermissionsRepository } from "./UserPermissions.repository"
 import { FileRepository } from "./File.repository"
 import { IRepositories } from "../types/repositories"
 dotenv.config()
@@ -24,17 +18,6 @@ export class RepositoryFactory {
     repositories: IRepositories = {} as any
 
     create() {
-        // [INFRASTRUCTURE] Keep these — required for auth to work
-        switch (process.env.AUTH_DB_TYPE) {
-            case 'mongo':
-                this.repositories.User = new UserRepository(UserModel)
-                this.repositories.Permission = new PermissionRepository(PermissionModel)
-                this.repositories.UserPermissions = new UserPermissionsRepository(UserPermissionsModel)
-                break
-            default:
-                throw new Error('auth database type is unknown')
-        }
-
         switch (process.env.GENERAL_DB_TYPE) { // [INFRASTRUCTURE]
             case 'mongo':
                 this.repositories.File = new FileRepository(FileModel)
@@ -65,9 +48,6 @@ function initRepositories() {
 const repositories = initRepositories()
 
 // [INFRASTRUCTURE] Keep these exports
-export const userRepository = repositories.User
-export const permissionRepository = repositories.Permission
-export const userPermissionsRepository = repositories.UserPermissions
 export const fileRepository = repositories.File
 
 // [EXAMPLE] Remove and add your own domain repository exports

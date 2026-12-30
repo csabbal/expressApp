@@ -2,7 +2,7 @@ import { expect } from 'chai'
 import mongoose from 'mongoose'
 import sinon, { SinonSandbox } from 'sinon'
 import { DatabaseProperties } from '../../types/Database'
-import { DataSourceFactory, dataSources, getConnection, initDataSource } from './index'
+import { DataSourceFactory, dataSources, getConnection, initDataSource, registerDataSource } from './index'
 import MongoDataSource from './MongoDataSource'
 
 describe('DataSourceFactory', () => {
@@ -52,8 +52,8 @@ describe('data source registry', () => {
 
     describe('initDataSource', () => {
         it('should call buildDataSource on the registered DataSource for the given name', async () => {
-            const buildDataSourceStub = sandbox.stub(dataSources.auth, 'buildDataSource').resolves()
-            await initDataSource('auth')
+            const buildDataSourceStub = sandbox.stub(dataSources.general, 'buildDataSource').resolves()
+            await initDataSource('general')
             expect(buildDataSourceStub.calledOnce).to.be.true
         })
         it('should treat every registered data source the same way', async () => {
@@ -67,6 +67,21 @@ describe('data source registry', () => {
                 expect.fail('should have thrown')
             } catch (e) {
                 expect(e.message).to.equal('unknown data source: unknown')
+            }
+        })
+    })
+
+    describe('registerDataSource', () => {
+        it('should add a database that is then used like the others', () => {
+            const properties = {
+                type: 'mongo', host: 'host', port: 'port', user: 'user', password: 'password', database: 'extra'
+            }
+            const dataSource = registerDataSource('extra', properties)
+            try {
+                expect(dataSources.extra).to.equal(dataSource)
+                expect(getConnection('extra')).to.equal(dataSource.getConnection())
+            } finally {
+                delete dataSources.extra
             }
         })
     })

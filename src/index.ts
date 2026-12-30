@@ -10,7 +10,7 @@ import router from './routes/index'
 import AsyncLocalStorageClass from './utils/asyncLocalStorage/asyncLocalStorage'
 import { loggerInstance, logger } from './utils/logger/logger'
 import { errorHandlerMiddleware } from './utils/error/Error'
-import { addPassportToAppFunction } from './providers/auth/passport'
+import { addExternalLogin, addPassportToApp, tokenLogins } from './providers/auth'
 
 dotenv.config()
 const { PORT: appPort, PROTOCOL: appProtocol } = process.env
@@ -25,8 +25,14 @@ const app: Application = express()
 app.use(bodyParser.json())
 app.use(cors())
 
-// init Passport to authentication
-addPassportToAppFunction(app)
+// init the logins: the external one if it is configured, the built-in one if it is switched on
+addPassportToApp(app)
+addExternalLogin(tokenLogins)
+if (process.env.BUILT_IN_LOGIN === 'true') { // [BUILT-IN LOGIN]
+  const { addBuiltInLogin } = await import('./builtInLogin') // [BUILT-IN LOGIN]
+  addBuiltInLogin(tokenLogins, router) // [BUILT-IN LOGIN]
+} // [BUILT-IN LOGIN]
+tokenLogins.assertAny()
 
 // add the middlewares
 app.use(AsyncLocalStorageClass.requestIdMiddleware)

@@ -1,85 +1,15 @@
 import express from 'express'
-import dotenv from 'dotenv'
-import userRouter from './user'
-import authRouter from './auth'
-import signupRouter from './signup'
 import movieRouter from './movie'
 import fileRouter from './file' // [INFRASTRUCTURE]
 import swaggerUi from 'swagger-ui-express'
-import swaggerJsDoc from 'swagger-jsdoc'
-import * as packageJson from '../../package.json'
-
-dotenv.config()
-const {
-    PROTOCOL: protocol,
-    URL: url,
-    PORT: port,
-    GOOGLE_CLIENT_ID: clientId,
-    GOOGLE_CLIENT_SECRET: clientSecret,
-} = process.env
-const { name, version, description } = packageJson
+import { createSwaggerDocument, createSwaggerUiOptions } from './swagger'
 
 //initiate the router
 export const router = express.Router()
 
-/** 
-* @swagger
-* components:
-*   securitySchemes:
-*     BearerAuth:
-*       type: http
-*       scheme: bearer
-*       bearerFormat: JWT
-*/
-const swaggerOptions = {
-    swaggerDefinition: {
-        openapi: '3.0.0',
-        info: {
-            title: name,
-            version: version,
-            description: description,
-        },
-        servers: [
-            {
-                url: `${protocol}://${url}:${port}`,
-            },
-        ],
-        // Endpoints are grouped by which database backs them (see
-        // providers/data/index.ts), not by individual resource.
-        tags: [
-            { name: 'Auth', description: 'User/Permission/UserPermissions - backed by the auth database' },
-            { name: 'Movie', description: 'Movie (example) - backed by the movie database' },
-            { name: 'General', description: 'File - backed by the general database' },
-        ],
-        components: {
-            securitySchemes: {
-                googleAuth: {
-                    type: 'oauth2',
-                    flows: {
-                        authorizationCode: {
-                            clientId: clientId,
-                            clientSecret: clientSecret,
-                            authorizationUrl: 'https://localhost:8000/api/auth/google',
-                            scopes: {
-                                'profile': 'Access your profile information',
-                                'email': 'Access your email address',
-                            },
-                        },
-                    },
-                },
-            },
-        },
-    },
-    apis: ['./src/routes/*'],
-}
-
 // add endpoint in order for swagger's working
-router.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerJsDoc(swaggerOptions)))
+router.use('/docs', swaggerUi.serve, swaggerUi.setup(createSwaggerDocument(), createSwaggerUiOptions()))
 
-// [INFRASTRUCTURE] Keep these — required for auth to work
-router.use('/user', userRouter)
-router.use('/auth', authRouter)
-router.use('/signup', signupRouter)
 router.use('/file', fileRouter) // [INFRASTRUCTURE]
 
 // ================================================================

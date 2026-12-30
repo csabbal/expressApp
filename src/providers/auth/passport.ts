@@ -1,61 +1,51 @@
-import dotenv from 'dotenv'
-import { Application } from 'express'
+import { Application, NextFunction, Request, Response } from 'express'
 import passport from 'passport'
-import googleStrategy from './googleStrategy'
-import localStrategy from './localStrategy'
-import jwtStrategy from './jwtStrategy'
-import jwtOidcStrategy from './jwtOidcStrategy'
-import session from 'express-session'
-dotenv.config()
 
-export function initPassport(passport: passport.PassportStatic) {
-    // add the google authentication strategy which could be used to login the users
-    passport.use('google', googleStrategy)
-    const requireGoogleAuth = passport.authenticate('google', { scope: ['profile', 'email'], session: false })
+/**
+ * The ways a request can prove who the user is. Every login adds its own token strategy, and the
+ * routes only see requireJwt, so a route never knows how the user logged in.
+ */
+export class TokenLogins {
+    protected names: string[] = []
 
-    // add the local authentication strategy which could be used to login the users
-    passport.use('local', localStrategy)
-    const requireLocalAuth = passport.authenticate('local', {})
+    constructor(protected passport: passport.PassportStatic) { }
 
-    // add the jwt strategy which the application use to identify the users
-    passport.use('jwt', jwtStrategy)
+    /**
+     * Accepts the tokens of one more login
+     * @param {string} name the name passport knows the strategy by
+     * @param {passport.Strategy} strategy
+     */
+    add(name: string, strategy: passport.Strategy) {
+        this.passport.use(name, strategy)
+        this.names.push(name)
+    }
 
-    // add the oidc-jwt strategy which lets the app accept access tokens
-    // issued by the ../oauth OIDC provider — optional, only when configured
-    let requireJwtStrategies: string | string[] = 'jwt'
-    if (process.env.OIDC_ISSUER) {
-        if (!process.env.OIDC_AUDIENCE) {
-            throw new Error('OIDC_AUDIENCE must be set when OIDC_ISSUER is configured')
+    /**
+     * Stops the start of an application that could not let anybody in
+     */
+    assertAny() {
+        if (this.names.length === 0) {
+            throw new Error(
+                'no login is configured: set OIDC_ISSUER and OIDC_AUDIENCE for the external login, ' +
+                'or BUILT_IN_LOGIN=true for the built-in one'
+            )
         }
-        passport.use('jwt-oidc', jwtOidcStrategy)
-        requireJwtStrategies = ['jwt', 'jwt-oidc']
     }
-    const requireJwt = passport.authenticate(requireJwtStrategies, { session: false })
 
-    // add function to serialize the user
-    passport.serializeUser((user, done) => {
-        done(null, user)
-    })
-
-    // add function to deserialize the user
-    passport.deserializeUser((user, done) => {
-        done(null, user)
-    })
-
-    return { requireGoogleAuth, requireLocalAuth, requireJwt }
-
-}
-
-// initialize the passport, add that to the application
-export function addPassport(passport: passport.PassportStatic, jwtSecret: string) {
-    return function (app: Application) {
-        app.use(session({ secret: jwtSecret, resave: false, saveUninitialized: false, }))
-        app.use(passport.initialize())
+    /**
+     * Middleware that lets a request through if one of the logins accepts its token. The logins are
+     * looked up at every request, because the built-in one is added after the routes were loaded.
+     */
+    requireJwt = (req: Request, res: Response, next: NextFunction) => {
+        this.passport.authenticate(this.names, { session: false })(req, res, next)
     }
 }
 
-export const { requireGoogleAuth, requireLocalAuth, requireJwt } = initPassport(passport)
-export const addPassportToAppFunction = addPassport(passport, process.env.JWT_SECRET as string)
+export const tokenLogins = new TokenLogins(passport)
+export const requireJwt = tokenLogins.requireJwt
+
+export function addPassportToApp(app: Application) {
+    app.use(passport.initialize())
+}
+
 export default passport
-
-

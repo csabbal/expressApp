@@ -28,22 +28,15 @@ export class DataSourceFactory {
  * Every database the app talks to is registered here, uniformly, by name -
  * there is no "the primary one" special case, just entries in this map. Add a
  * new database by adding a new entry, nothing else in this file changes.
+ * (The built-in login registers its own database, see builtInLogin/dataSource.ts.)
  *
- * Built at module load, not lazily: entity schema files (Movie/User/...) call
+ * Built at module load, not lazily: entity schema files (Movie/File/...) call
  * getConnection(name) and register models on it eagerly at import time. ES
  * module imports fully resolve before src/index.ts's own body - its
  * initDataSource calls included - ever runs, so every DataSource's Connection
  * object has to exist by then regardless.
  */
 const dataSourceProperties: Record<string, DatabaseProperties> = {
-    auth: {
-        type: process.env.AUTH_DB_TYPE,
-        host: process.env.AUTH_DB_HOST,
-        port: process.env.AUTH_DB_PORT,
-        user: process.env.AUTH_DB_USERNAME,
-        password: process.env.AUTH_DB_PASSWORD,
-        database: process.env.AUTH_DB_DATABASE
-    },
     // [EXAMPLE] backs the Movie resource
     movie: {
         type: process.env.MOVIE_DB_TYPE,
@@ -63,14 +56,22 @@ const dataSourceProperties: Record<string, DatabaseProperties> = {
     }
 }
 
-// create() constructs the DataSource, which creates its Connection immediately
-// (see MongoDataSource's constructor) - so every registered database has a
-// usable Connection object by the time this loop finishes, at module load.
 export const dataSources: Record<string, DataSource> = {}
-for (const name in dataSourceProperties) {
-    const dataSource = new DataSourceFactory(dataSourceProperties[name], mongoose).create()
+
+/**
+ * Adds a database under the given name. create() constructs the DataSource, which creates its
+ * Connection immediately (see MongoDataSource's constructor), so models can be registered on it
+ * right away. It is opened later, by initDataSource.
+ */
+export function registerDataSource(name: string, properties: DatabaseProperties): DataSource {
+    const dataSource = new DataSourceFactory(properties, mongoose).create()
     dataSource.setConnectionString()
     dataSources[name] = dataSource
+    return dataSource
+}
+
+for (const name in dataSourceProperties) {
+    registerDataSource(name, dataSourceProperties[name])
 }
 
 export function getConnection(name: string): Connection {

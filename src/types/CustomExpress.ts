@@ -1,12 +1,12 @@
 import {Request, NextFunction} from 'express'
-import { UserEntity } from './User'
+import { AuthenticatedUser } from './Permission'
 
 export interface AppRequest extends Request{
-    user: UserEntity
+    user: AuthenticatedUser
 }
 
 export interface AppResponse extends Response {}
 
 export interface AppNextFunction extends NextFunction{
-    user: UserEntity
+    user: AuthenticatedUser
 }

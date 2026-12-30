@@ -1,5 +1,4 @@
 import { IEntity } from "./repositories"
-import { UserEntity } from "./User"
 
 export interface Permission{
     component:string,
@@ -11,12 +10,15 @@ export interface PermissionEntity extends IEntity{
     privilege:string
 }
 
-export interface UserPermissionsEntity{
-    id:string,
-    userId:string,
-    permissions:PermissionEntity[]
+/**
+ * The shape of req.user, whichever login the user came through. Each login has to fill in the
+ * permissions, because verifyPrivileges looks at nothing else.
+ */
+export interface AuthenticatedUser {
+    id: string
+    email?: string
+    username?: string
+    permissions: PermissionEntity[]
 }
-
-export type GenerateJwt = (user: UserEntity, permissions: PermissionEntity[]) => Promise<string>
 
 export type PermissionEntityArray = PermissionEntity[]

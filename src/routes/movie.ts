@@ -1,7 +1,6 @@
 import express from 'express'
 import { MovieController } from '../controllers/movieController'
-import { requireJwt } from '../providers/auth/passport'
-import { jwtStrategyInstance } from '../providers/auth/jwtStrategy'
+import { requireJwt, verifyPrivileges } from '../providers/auth'
 import { singleFileUpload } from '../utils/upload/multer'
 
 // get the current router instance
@@ -9,7 +8,6 @@ const router = express.Router()
 
 // get the current movie controller instance
 const movieController = MovieController.getInstance()
-const verifyPrivileges = jwtStrategyInstance.verifyPrivileges.bind(jwtStrategyInstance)
 
 /**
  * @swagger

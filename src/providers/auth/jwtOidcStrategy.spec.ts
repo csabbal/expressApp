@@ -1,13 +1,11 @@
 import { expect } from 'chai'
 import sinon, { SinonSandbox, SinonStub } from 'sinon'
-import { UserRepository } from '../../repositories/User.repository'
 import { JWTOidcStrategy } from './jwtOidcStrategy'
 
 let sandbox: SinonSandbox
 
 describe('JWTOidcStrategy', () => {
     let jwtOidcStrategyInstance: JWTOidcStrategy
-    let userRepository: { create: SinonStub, findOne: SinonStub }
     let oauth2: { Strategy: SinonStub }
     const options = {
         jwtFromRequest: () => 'token',
@@ -21,11 +19,7 @@ describe('JWTOidcStrategy', () => {
     beforeEach(() => {
         sandbox = sinon.createSandbox()
         oauth2 = { Strategy: sandbox.stub() }
-        userRepository = {
-            create: sandbox.stub().resolves(undefined),
-            findOne: sandbox.stub().resolves(undefined)
-        } as any
-        jwtOidcStrategyInstance = new JWTOidcStrategy(options, userRepository as unknown as UserRepository, oauth2)
+        jwtOidcStrategyInstance = new JWTOidcStrategy(options, oauth2)
     })
     afterEach(() => {
         sandbox.restore()
@@ -34,11 +28,13 @@ describe('JWTOidcStrategy', () => {
     describe('verifyUser', () => {
         it('should return an object with id, email and permissions when the payload has an id', async () => {
             const result = await jwtOidcStrategyInstance.verifyUser(payload)
-            expect(result).to.deep.equal({ id: payload.id, email: payload.email, permissions: payload.permissions })
+            expect(result).to.deep.equal({
+                id: payload.id, email: payload.email, username: undefined, permissions: payload.permissions
+            })
         })
-        it('should not call the user repository', async () => {
-            await jwtOidcStrategyInstance.verifyUser(payload)
-            expect(userRepository.findOne.called).to.be.false
+        it('should use the name claim as username and no permissions when the token has none', async () => {
+            const result = await jwtOidcStrategyInstance.verifyUser({ id: 'user-1', name: 'Magda' })
+            expect(result).to.deep.equal({ id: 'user-1', email: undefined, username: 'Magda', permissions: [] })
         })
         it('should return false when the payload has no id', async () => {
             const result = await jwtOidcStrategyInstance.verifyUser({ email: 'user@example.com' })

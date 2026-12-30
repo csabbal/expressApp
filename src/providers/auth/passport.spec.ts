@@ -1,104 +1,69 @@
 import { expect } from 'chai'
-import sinon, { SinonSandbox, SinonStub } from 'sinon'
-import { addPassportToAppFunction, initPassport } from './passport'
+import sinon, { SinonStub } from 'sinon'
+import { addExternalLogin } from './externalLogin'
+import { addPassportToApp, TokenLogins } from './passport'
 
-let sandbox: SinonSandbox
-
-describe('passport', () => {
-    let app: { use: SinonStub } | any
-    let passport: {
-        use: SinonStub,
-        serializeUser: SinonStub,
-        deserializeUser: SinonStub,
-        authenticate: SinonStub
-    } | any
-    let originalOidcIssuer: string | undefined
-    let originalOidcAudience: string | undefined
+describe('logins', () => {
+    let passport: { use: SinonStub, authenticate: SinonStub }
+    let handler: SinonStub
+    let logins: TokenLogins
+    const { OIDC_ISSUER, OIDC_AUDIENCE } = process.env
 
     beforeEach(() => {
-        sandbox = sinon.createSandbox()
-        originalOidcIssuer = process.env.OIDC_ISSUER
-        originalOidcAudience = process.env.OIDC_AUDIENCE
+        handler = sinon.stub()
+        passport = { use: sinon.stub(), authenticate: sinon.stub().returns(handler) }
+        logins = new TokenLogins(passport as any)
         delete process.env.OIDC_ISSUER
         delete process.env.OIDC_AUDIENCE
-        app = {
-            use: sandbox.stub(),
-        } as any
-        passport = {
-            use: sandbox.stub(),
-            serializeUser: sandbox.stub(),
-            deserializeUser: sandbox.stub(),
-            authenticate: sandbox.stub()
-        } as any
-
     })
-    afterEach(() => {
-        sandbox.restore()
-        if (originalOidcIssuer === undefined) delete process.env.OIDC_ISSUER
-        else process.env.OIDC_ISSUER = originalOidcIssuer
-        if (originalOidcAudience === undefined) delete process.env.OIDC_AUDIENCE
-        else process.env.OIDC_AUDIENCE = originalOidcAudience
+    after(() => {
+        if (OIDC_ISSUER) process.env.OIDC_ISSUER = OIDC_ISSUER
+        else delete process.env.OIDC_ISSUER
+        if (OIDC_AUDIENCE) process.env.OIDC_AUDIENCE = OIDC_AUDIENCE
+        else delete process.env.OIDC_AUDIENCE
     })
 
-    describe('return function of the addPassport', () => {
-        it('should call the use method of app taken as parameter twice', () => {
-            addPassportToAppFunction(app)
-            expect(app.use.calledTwice).to.be.true
+    describe('TokenLogins', () => {
+        it('should stop the start when no login was added', () => {
+            expect(() => logins.assertAny()).to.throw('no login is configured')
+        })
+
+        it('should accept every added login, also one added after requireJwt was handed to a route', () => {
+            const { requireJwt } = logins
+            logins.add('jwt-oidc', {} as any)
+            logins.add('jwt', {} as any)
+            const [req, res, next] = [{}, {}, sinon.stub()] as any[]
+            requireJwt(req, res, next)
+            expect(passport.authenticate.calledOnceWith(['jwt-oidc', 'jwt'], { session: false })).to.be.true
+            expect(handler.calledOnceWith(req, res, next)).to.be.true
+            expect(() => logins.assertAny()).to.not.throw()
         })
     })
-    describe('initPassport', () => {
-        it('should set a function for serializeUser', () => {
-            initPassport(passport)
-            expect(passport.serializeUser.callCount).equal(1)
+
+    describe('addExternalLogin', () => {
+        it('should add nothing when it is not configured', () => {
+            addExternalLogin(logins)
+            expect(passport.use.called).to.be.false
         })
-        it('should set a function for deserializeUser', () => {
-            initPassport(passport)
-            expect(passport.deserializeUser.callCount).equal(1)
+
+        it('should add the strategy when issuer and audience are set', () => {
+            process.env.OIDC_ISSUER = 'http://localhost:3200/oidc'
+            process.env.OIDC_AUDIENCE = 'urn:oauth-provider:services'
+            addExternalLogin(logins)
+            expect(passport.use.calledOnceWith('jwt-oidc')).to.be.true
         })
-        it('should set google authentication', () => {
-            initPassport(passport)
-            expect(passport.authenticate.args[0][0]).equal('google')
-        })
-        it('should set local authentication', () => {
-            initPassport(passport)
-            expect(passport.authenticate.args[1][0]).equal('local')
-        })
-        describe('when OIDC_ISSUER is not set', () => {
-            it('should call the use method of app taken as parameter three times', () => {
-                initPassport(passport)
-                expect(passport.use.callCount).equal(3)
+
+        for (const name of ['OIDC_ISSUER', 'OIDC_AUDIENCE']) {
+            it(`should throw when only ${name} is set`, () => {
+                process.env[name] = 'value'
+                expect(() => addExternalLogin(logins)).to.throw('must be set together')
             })
-            it('should set jwt authentication only', () => {
-                initPassport(passport)
-                expect(passport.authenticate.args[2][0]).equal('jwt')
-            })
-        })
-        describe('when OIDC_ISSUER is set', () => {
-            beforeEach(() => {
-                process.env.OIDC_ISSUER = 'http://localhost:3200/oidc'
-                process.env.OIDC_AUDIENCE = 'urn:oauth-provider:services'
-            })
-            it('should call the use method of app taken as parameter four times', () => {
-                initPassport(passport)
-                expect(passport.use.callCount).equal(4)
-            })
-            it('should register the jwt-oidc strategy', () => {
-                initPassport(passport)
-                expect(passport.use.args[3][0]).equal('jwt-oidc')
-            })
-            it('should set jwt authentication to accept both strategies', () => {
-                initPassport(passport)
-                expect(passport.authenticate.args[2][0]).deep.equal(['jwt', 'jwt-oidc'])
-            })
-        })
-        describe('when OIDC_ISSUER is set without OIDC_AUDIENCE', () => {
-            beforeEach(() => {
-                process.env.OIDC_ISSUER = 'http://localhost:3200/oidc'
-            })
-            it('should throw an error requiring OIDC_AUDIENCE', () => {
-                expect(() => initPassport(passport))
-                    .to.throw('OIDC_AUDIENCE must be set when OIDC_ISSUER is configured')
-            })
-        })
+        }
+    })
+
+    it('addPassportToApp should add one middleware', () => {
+        const app = { use: sinon.stub() }
+        addPassportToApp(app as any)
+        expect(app.use.calledOnce).to.be.true
     })
 })
