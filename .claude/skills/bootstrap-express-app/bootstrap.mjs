@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const LEFT_OUT = [
-    /^docs\//, /^PRD\//, /^package-lock\.json$/,
+    /^docs\//, /^PRD\//,
     /^\.claude\/skills\/bootstrap-express-app\//,
     // [EXAMPLE]
     /^src\/.*\b(movie|review|viewing)[^/]*$/i, /^src\/entities\/schemas\.spec\.ts$/, /^src\/repositories\/index\.spec\.ts$/,
@@ -99,6 +99,8 @@ rewrite('package.json', text => {
     }
     return JSON.stringify(json, null, 2) + '\n'
 })
+// the same package versions as the template; npm install removes what is not needed
+rewrite('package-lock.json', text => text.replaceAll('"name": "expressapp"', `"name": "${name}"`))
 rewrite('ecosystem.json', text => text.replace('express-app', name))
 rewrite('src/index.ts', text => text
     .replace("app: 'express-app'", `app: '${name}'`)
