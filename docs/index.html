@@ -1,46 +1,133 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="."><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>expressapp</title><meta name="description" content="Documentation for expressapp"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script><script async src="assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar"><div class="tsd-toolbar-contents container"><div class="table-cell" id="tsd-search"><div class="field"><label for="tsd-search-field" class="tsd-widget tsd-toolbar-icon search no-caption"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></label><input type="text" id="tsd-search-field" aria-label="Search"/></div><div class="field"><div id="tsd-toolbar-links"></div></div><ul class="results"><li class="state loading">Preparing search index...</li><li class="state failure">The search index is not available</li></ul><a href="index.html" class="title">expressapp</a></div><div class="table-cell" id="tsd-widgets"><a href="#" class="tsd-widget tsd-toolbar-icon menu no-caption" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg></a></div></div></header><div class="container container-main"><div class="col-content"><div class="tsd-page-title"><h1>expressapp</h1></div><div class="tsd-panel tsd-typography"><a id="overview" class="tsd-anchor"></a><h2 class="tsd-anchor-link">Overview<a href="#overview" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>This is a basic Express application written in TypeScript and bundled using Webpack.</p>
-<a id="how-to-run" class="tsd-anchor"></a><h2 class="tsd-anchor-link">How to Run<a href="#how-to-run" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><ol>
-<li>Ensure you have Docker and Docker Compose installed on your system.</li>
-<li>Copy the <code>.env.sample</code> file and rename it to <code>.env</code> in the root directory. Update the environment variables as needed for your setup.</li>
-<li>Start the required services, including MongoDB, using Docker Compose:<pre><code class="bash"><span class="hl-0">docker-compose</span><span class="hl-1"> </span><span class="hl-2">up</span>
+<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>expressapp</title><meta name="description" content="Documentation for expressapp"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script><script async src="assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="index.html" class="title">expressapp</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<h1>expressapp</h1></div>
+<div class="tsd-panel tsd-typography"><h1 id="express-app" class="tsd-anchor-link">Express App<a href="#express-app" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>A REST API in TypeScript: Express, MongoDB, Webpack.</p>
+<!-- [TEMPLATE] start -->
+<p>It is the template of our Node.js REST APIs. A new app takes over its structure, login, logging, error handling and test style,
+but none of its example content.</p>
+<p><strong>Creating a new app:</strong> ask Claude Code for <code>/bootstrap-express-app</code> in this folder, or run the script yourself:</p>
+<pre><code class="bash"><span class="hl-0">node</span><span class="hl-1"> </span><span class="hl-2">.claude/skills/bootstrap-express-app/bootstrap.mjs</span><span class="hl-1"> </span><span class="hl-3">\</span><br/><span class="hl-1">  </span><span class="hl-4">--dir</span><span class="hl-1"> </span><span class="hl-2">../shop-api</span><span class="hl-1"> </span><span class="hl-4">--name</span><span class="hl-1"> </span><span class="hl-2">shop-api</span><span class="hl-1"> </span><span class="hl-4">--description</span><span class="hl-1"> </span><span class="hl-2">&quot;Products and orders&quot;</span><span class="hl-1"> </span><span class="hl-4">--login</span><span class="hl-1"> </span><span class="hl-2">external</span>
 </code><button type="button">Copy</button></pre>
 
-</li>
-<li>For development mode, use the provided npm scripts:
-<ul>
-<li>To start the application in development mode:<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">start:dev</span>
-</code><button type="button">Copy</button></pre>
-
-</li>
-<li>To run the application with hot-reloading:<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">run:dev</span>
-</code><button type="button">Copy</button></pre>
-
-</li>
-</ul>
-</li>
-<li>Access the application at <code>https://localhost:8000</code>. ( port it dpeends on the env file)</li>
-<li>Explore the Swagger API documentation at <code>https://localhost:8000/api/doc</code> to try out the available endpoints.</li>
-</ol>
-<a id="authentication-and-authorization" class="tsd-anchor"></a><h2 class="tsd-anchor-link">Authentication and Authorization<a href="#authentication-and-authorization" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><p>The application provides two methods for authentication:</p>
+<p><code>--login</code> is <code>external</code> (tokens of the <code>oauth</code> service), <code>built-in</code> (own users) or <code>both</code>. <code>/add-resource</code> then adds the resources.</p>
+<p><strong>The examples</strong> show three ways of building an endpoint: <code>Movie</code> (the normal case), <code>Review</code> (belongs to a movie and an author) and
+<code>Viewing</code> (something that starts and ends).</p>
+<!-- [TEMPLATE] end -->
+<p>The rules for the code are in <a href="media/CLAUDE.md">CLAUDE.md</a>.</p>
+<h2 id="running-it" class="tsd-anchor-link">Running it<a href="#running-it" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>You need Docker, or Node.js 22 and a MongoDB.</p>
 <ol>
 <li>
-<p><strong>Google Authentication</strong>:<br>
-Navigate to the Swagger API documentation at <code>https://localhost:8000/api/doc</code>. Use the &quot;Authorize&quot; button to authenticate with Google. Once authenticated, the provided token can be used as an access token for API requests.</p>
+<p><strong>Settings.</strong> <code>.env.sample</code> explains every setting:</p>
+<pre><code class="bash"><span class="hl-0">cp</span><span class="hl-1"> </span><span class="hl-2">.env.sample</span><span class="hl-1"> </span><span class="hl-2">.env</span>
+</code><button type="button">Copy</button></pre>
+
 </li>
 <li>
-<p><strong>Local Authentication</strong>:<br>
-Use the <code>/auth/login</code> endpoint to authenticate with your credentials. This endpoint returns an access token. Copy the token and use the &quot;Authorize&quot; button in the Swagger documentation to input the token. Once authorized, you will have full access to all endpoints without encountering any <code>403 Forbidden</code> errors.</p>
+<p><strong>Certificate.</strong> The app serves HTTPS with a key that is not in git. Create your own:</p>
+<pre><code class="bash"><span class="hl-0">openssl</span><span class="hl-1"> </span><span class="hl-2">req</span><span class="hl-1"> </span><span class="hl-4">-x509</span><span class="hl-1"> </span><span class="hl-4">-newkey</span><span class="hl-1"> </span><span class="hl-2">rsa:2048</span><span class="hl-1"> </span><span class="hl-4">-nodes</span><span class="hl-1"> </span><span class="hl-4">-days</span><span class="hl-1"> </span><span class="hl-5">365</span><span class="hl-1"> </span><span class="hl-3">\</span><br/><span class="hl-1">  </span><span class="hl-4">-keyout</span><span class="hl-1"> </span><span class="hl-2">keys/server.key</span><span class="hl-1"> </span><span class="hl-4">-out</span><span class="hl-1"> </span><span class="hl-2">keys/server.cert</span><span class="hl-1"> </span><span class="hl-4">-subj</span><span class="hl-1"> </span><span class="hl-2">&quot;/CN=localhost&quot;</span>
+</code><button type="button">Copy</button></pre>
+
+</li>
+<li>
+<p><strong>Start:</strong></p>
+<pre><code class="bash"><span class="hl-0">docker</span><span class="hl-1"> </span><span class="hl-2">compose</span><span class="hl-1"> </span><span class="hl-2">up</span><span class="hl-1">                                        </span><span class="hl-6"># as in production</span><br/><span class="hl-0">docker</span><span class="hl-1"> </span><span class="hl-2">compose</span><span class="hl-1"> </span><span class="hl-4">-f</span><span class="hl-1"> </span><span class="hl-2">docker-compose-development.yml</span><span class="hl-1"> </span><span class="hl-2">up</span><span class="hl-1">      </span><span class="hl-6"># rebuilds after every change</span>
+</code><button type="button">Copy</button></pre>
+
 </li>
 </ol>
-<a id="technologies-used" class="tsd-anchor"></a><h2 class="tsd-anchor-link">Technologies Used<a href="#technologies-used" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2><ul>
-<li><strong>Node.js</strong>: Backend runtime environment.</li>
-<li><strong>Express</strong>: Web framework for building APIs.</li>
-<li><strong>TypeScript</strong>: Strongly typed programming language.</li>
-<li><strong>Webpack</strong>: Module bundler for building the application.</li>
-<li><strong>Docker</strong>: Containerization platform.</li>
-<li><strong>MongoDB</strong>: NoSQL database for data storage.</li>
-<li><strong>ESLint</strong>: Linter for maintaining code quality.</li>
-<li><strong>Jest</strong>: Testing framework for unit tests.</li>
+<ul>
+<li>App: <code>https://localhost:8000</code>. The browser warns about the certificate, because you signed it yourself.</li>
+<li>API description: <code>https://localhost:8000/api/docs</code></li>
 </ul>
-<p>its just a basic express app written in Typescript, run by webpack.</p>
-</div></div><div class="col-sidebar"><div class="page-menu"><div class="tsd-navigation settings"><details class="tsd-accordion"><summary class="tsd-accordion-summary"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>Settings</h3></summary><div class="tsd-accordion-details"><div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span><ul id="tsd-filter-options"><li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li><li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li><li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div><div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div><details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>On This Page</h3></summary><div class="tsd-accordion-details"><a href="#overview"><span>Overview</span></a><a href="#how-to-run"><span>How to <wbr/>Run</span></a><a href="#authentication-and-authorization"><span>Authentication and <wbr/>Authorization</span></a><a href="#technologies-used"><span>Technologies <wbr/>Used</span></a></div></details></div><div class="site-menu"><nav class="tsd-navigation"><a href="modules.html">expressapp</a><ul class="tsd-small-nested-navigation" id="tsd-nav-container"><li>Loading...</li></ul></nav></div></div></div><footer><p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer><div class="overlay"></div></body></html>
+<p>The database container loads the data in <code>data/dump</code> when it starts for the first time.</p>
+<h3 id="docker-swarm" class="tsd-anchor-link">Docker Swarm<a href="#docker-swarm" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<pre><code class="bash"><span class="hl-0">docker</span><span class="hl-1"> </span><span class="hl-2">swarm</span><span class="hl-1"> </span><span class="hl-2">init</span><span class="hl-1">                                          </span><span class="hl-6"># only once</span><br/><span class="hl-0">docker</span><span class="hl-1"> </span><span class="hl-2">compose</span><span class="hl-1"> </span><span class="hl-2">build</span><br/><span class="hl-0">docker</span><span class="hl-1"> </span><span class="hl-2">stack</span><span class="hl-1"> </span><span class="hl-2">deploy</span><span class="hl-1"> </span><span class="hl-4">-c</span><span class="hl-1"> </span><span class="hl-2">docker-compose.yml</span><span class="hl-1"> </span><span class="hl-2">express-app</span><span class="hl-1">      </span><span class="hl-6"># docker stack rm express-app removes it</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Swarm needs the network driver <code>overlay</code> in <code>docker-compose.yml</code>; <code>docker compose up</code> needs <code>bridge</code>.</p>
+<h2 id="logging-in" class="tsd-anchor-link">Logging in<a href="#logging-in" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Every endpoint needs an access token. In Swagger, click <strong>Authorize</strong>.</p>
+<p><strong>External login (<code>OidcAuth</code>).</strong> Set <code>OIDC_ISSUER</code> and <code>OIDC_AUDIENCE</code>. The token contains the permissions, for example <code>file:read</code>.
+Swagger logs in as a public client with PKCE. Two things have to be set up once in the OAuth service:</p>
+<ol>
+<li>A public client (<code>token_endpoint_auth_method: 'none'</code>) with the ID in <code>OIDC_SWAGGER_CLIENT_ID</code> (default <code>swagger-ui</code>) and the
+redirect address <code>https://localhost:8000/api/docs/oauth2-redirect.html</code>.</li>
+<li>The address of this app has to be allowed by its CORS settings.</li>
+</ol>
+<!-- [BUILT-IN LOGIN] start -->
+<p><strong>Built-in login (<code>BearerAuth</code>).</strong> Set <code>BUILT_IN_LOGIN=true</code> and <code>JWT_SECRET</code>. <code>POST /api/auth/local</code> gives a token that is valid for 12
+hours; paste it into <strong>Authorize</strong>. The database starts with two invented users, for development only:</p>
+<table>
+<thead>
+<tr>
+<th>User</th>
+<th>Password</th>
+<th>May</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin</code></td>
+<td><code>admin-password</code></td>
+<td>everything</td>
+</tr>
+<tr>
+<td><code>user</code></td>
+<td><code>user-password</code></td>
+<td>read, and write their own things</td>
+</tr>
+</tbody>
+</table>
+<p>Google login is added by <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>, from the
+<a href="https://console.cloud.google.com">Google Cloud Console</a> under <strong>APIs &amp; Services → Credentials</strong>.</p>
+<!-- [BUILT-IN LOGIN] end -->
+<h2 id="files" class="tsd-anchor-link">Files<a href="#files" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Files are stored in the external DMS. Set <code>DMS_API_URL</code> to switch on <code>/api/file</code>. The DMS accepts only tokens of the external login.</p>
+<h2 id="checks" class="tsd-anchor-link">Checks<a href="#checks" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">test</span><br/><span class="hl-0">npx</span><span class="hl-1"> </span><span class="hl-2">tsc</span><span class="hl-1"> </span><span class="hl-4">--noEmit</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">lint</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">build</span>
+</code><button type="button">Copy</button></pre>
+
+<p>They need no <code>.env</code> and no database.</p>
+<h2 id="not-included" class="tsd-anchor-link">Not included<a href="#not-included" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Think about these before an app goes to production: security headers (<code>helmet</code>), a limit on the number of requests, a health
+endpoint, closing the database connections on shutdown, compression, and a CI pipeline.</p>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#express-app"><span>Express <wbr/>App</span></a>
+<ul>
+<li><a href="#running-it"><span>Running it</span></a></li>
+<li>
+<ul>
+<li><a href="#docker-swarm"><span>Docker <wbr/>Swarm</span></a></li></ul></li>
+<li><a href="#logging-in"><span>Logging in</span></a></li>
+<li><a href="#files"><span>Files</span></a></li>
+<li><a href="#checks"><span>Checks</span></a></li>
+<li><a href="#not-included"><span>Not included</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="modules.html">expressapp</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

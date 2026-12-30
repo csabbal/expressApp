@@ -11,7 +11,7 @@
     "test:coverage": "nyc npm test",
     "test": "TS_NODE_PROJECT=tsconfig.test.json mocha",
     "test:watch": "TS_NODE_PROJECT=tsconfig.test.json mocha --watch --watch-files 'src/**/*.ts'",
-    "typedoc": "typedoc --entryPointStrategy Expand src",
+    "typedoc": "typedoc --entryPointStrategy Expand --cleanOutputDir false src",
     "seed:movies": "TS_NODE_PROJECT=tsconfig.scripts.json ts-node scripts/seedMovies.ts",
     "seed:auth": "TS_NODE_PROJECT=tsconfig.scripts.json ts-node scripts/seedAuth.ts",
     "lint": "eslint"

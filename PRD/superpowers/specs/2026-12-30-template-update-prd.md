@@ -218,3 +218,15 @@ Each step is at least one commit on `feature/template-update` and leaves tests, 
 
 **Final check:** make a throwaway app with `bootstrap-express-app`, once with each login, run the four checks in it, start it
 with Docker, and call its endpoints.
+
+## 9. What came out differently
+
+- The built-in login is connected in more than one place: besides `src/index.ts`, a few lines in Swagger, the specs and the settings
+  belong to it. All of them carry the marker `[BUILT-IN LOGIN]`, and the bootstrap removes them.
+- `bootstrap-express-app` got a script that copies only the files git tracks and removes the examples by their markers. Doing this by
+  hand was the reason why content of the template stayed in new apps.
+- The two skills moved to `.claude/skills/<name>/SKILL.md`, the layout Claude Code reads. As single files they were not found.
+- `CLAUDE.md` also got the way of working: step by step after an approved plan, a commit per step, no push, a report per step.
+- Found and fixed on the way: `GOOGLE_CLIENT_SECRET` was published on the Swagger page, the password of the database was written to
+  the log, a `(` in the filter of a list caused an error, and the production container started without any settings.
+- Built-in tokens issued before the change end too: a token older than 12 hours is refused.
