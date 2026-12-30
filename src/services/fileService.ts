@@ -1,26 +1,29 @@
-import fs from 'fs'
-import path from 'path'
-import sharp from 'sharp'
-import { v4 as uuidv4 } from 'uuid'
-import { fileRepository } from '../repositories'
-import { IFileRepository } from '../types/repositories'
+import { Readable } from 'stream'
+import { DmsClient, dmsClient } from '../providers/dms/DmsClient'
 import { FileEntity } from '../types/File'
 import { component, info, loggedMethod } from '@flowstory/node'
-import { NotFoundError } from '../utils/error/Error'
+import { PagedResult } from '../types/repositories'
+import { pageOf, PagingParams } from '../utils/paging'
 
 export interface UploadFileOptions {
     category?: string
     uploadedBy?: string
 }
 
+export interface DownloadTarget {
+    stream: Readable
+    mimeType: string
+    originalName: string
+}
+
 @component({
     name: 'FileService',
     capability: 'file-storage',
-    description: 'Stores and reads files'
+    description: 'Stores and reads files through the external DMS'
 })
 export class FileService {
     protected static _instance: FileService
-    constructor(protected fileRepository: IFileRepository) { }
+    constructor(protected dmsClient: DmsClient) { }
 
     /**
      * getInstance function provides that this class work as a singleton
@@ -28,131 +31,112 @@ export class FileService {
     */
     static getInstance(): FileService {
         if (!this._instance) {
-            this._instance = new FileService(fileRepository)
+            this._instance = new FileService(dmsClient)
         }
         return this._instance
     }
 
     /**
-     * uploadFile method writes the original bytes to disk, and — for images only —
-     * a degraded, resized/re-compressed copy, then persists metadata for both via fileRepository
+     * uploadFile method delegates storage of the given multipart file to the external DMS
      * @param {Express.Multer.File} file
      * @param {UploadFileOptions} options
+     * @param {string} authorizationHeader the caller's bearer token, forwarded to DMS as-is
      * @returns {FileEntity}
     */
-    @loggedMethod('stores one file')
-    public async uploadFile(file: Express.Multer.File, options: UploadFileOptions = {}): Promise<FileEntity> {
+    @loggedMethod('stores one file in the DMS')
+    public async uploadFile(
+        file: Express.Multer.File,
+        options: UploadFileOptions,
+        authorizationHeader: string
+    ): Promise<FileEntity> {
         info('file ' + file.originalname)
-        const id = uuidv4()
-        const extension = this.extractExtension(file.originalname)
-        const targetDir = path.join(this.getUploadDir(), options.category ?? '', id)
-        await fs.promises.mkdir(targetDir, { recursive: true })
-
-        const originalPath = path.join(targetDir, `original${extension}`)
-        await fs.promises.writeFile(originalPath, file.buffer)
-
-        const isImage = file.mimetype.startsWith('image/')
-        let lowQualityPath: string | null = null
-        if (isImage) {
-            lowQualityPath = path.join(targetDir, 'low.jpg')
-            await sharp(file.buffer)
-                .resize({ width: this.getLowQualityMaxWidth(), withoutEnlargement: true })
-                .jpeg({ quality: this.getLowQualityJpegQuality() })
-                .toFile(lowQualityPath)
-        }
-
-        const fileEntity = {
-            id,
-            originalName: file.originalname,
-            mimeType: file.mimetype,
-            size: file.size,
-            isImage,
-            category: options.category ?? null,
-            originalPath,
-            lowQualityPath,
-            uploadedBy: options.uploadedBy ?? null,
-            createdAt: new Date()
-        } as FileEntity
-
-        return await this.fileRepository.create(fileEntity)
+        return await this.dmsClient.uploadFile(
+            { buffer: file.buffer, originalname: file.originalname, mimetype: file.mimetype },
+            options,
+            authorizationHeader
+        )
     }
 
     /**
-     * uploadFiles method stores several files, each via uploadFile, and returns their metadata
-     * in the same order they were given
+     * uploadFiles method delegates storage of several multipart files, in one DMS request, and
+     * returns their metadata in the same order they were given
      * @param {Express.Multer.File[]} files
      * @param {UploadFileOptions} options
+     * @param {string} authorizationHeader the caller's bearer token, forwarded to DMS as-is
      * @returns {FileEntity[]}
     */
-    @loggedMethod('stores several files')
+    @loggedMethod('stores several files in one DMS request')
     public async uploadFiles(
         files: Express.Multer.File[],
-        options: UploadFileOptions = {}
+        options: UploadFileOptions,
+        authorizationHeader: string
     ): Promise<FileEntity[]> {
-        return await Promise.all(files.map(file => this.uploadFile(file, options)))
+        info('count=' + files.length)
+        return await this.dmsClient.uploadFiles(
+            files.map(file => ({ buffer: file.buffer, originalname: file.originalname, mimetype: file.mimetype })),
+            options,
+            authorizationHeader
+        )
     }
 
     /**
-     * getAllFiles method lists all stored file records, optionally filtered by category
+     * getAllFiles method lists file records from DMS, optionally filtered by category
      * @param {string} category
+     * @param {string} authorizationHeader the caller's bearer token, forwarded to DMS as-is
      * @returns {FileEntity[]}
     */
-    @loggedMethod('lists the file records')
-    public async getAllFiles(category?: string): Promise<FileEntity[]> {
-        return await this.fileRepository.find(category ? ({ category } as Partial<FileEntity>) : undefined)
+    @loggedMethod('lists the file records of the DMS')
+    public async getAllFiles(category: string | undefined, authorizationHeader: string): Promise<FileEntity[]> {
+        if (category) info('category=' + category)
+        return await this.dmsClient.listFiles(category, authorizationHeader)
     }
 
     /**
-     * getFileById method fetches one file record by id, throwing NotFoundError if it doesn't exist
+     * getFilePage method lists one page of file records from DMS, optionally filtered by category,
+     * together with the number of all matching records. DMS has no paging of its own, so the whole
+     * list is fetched and the page is cut out of it here.
+     * @param {string} category
+     * @param {PagingParams} paging the optional limit and offset
+     * @param {string} authorizationHeader the caller's bearer token, forwarded to DMS as-is
+     * @returns {PagedResult<FileEntity>}
+    */
+    @loggedMethod('cuts one page out of the file records')
+    public async getFilePage(
+        category: string | undefined,
+        paging: PagingParams,
+        authorizationHeader: string
+    ): Promise<PagedResult<FileEntity>> {
+        const files = await this.getAllFiles(category, authorizationHeader)
+        return { items: pageOf(files, paging), totalCount: files.length }
+    }
+
+    /**
+     * getFileById method fetches one file record from DMS by id
      * @param {string} id
+     * @param {string} authorizationHeader the caller's bearer token, forwarded to DMS as-is
      * @returns {FileEntity}
     */
     @loggedMethod('loads one file record')
-    public async getFileById(id: string): Promise<FileEntity> {
-        const file = await this.fileRepository.findOne({ id } as Partial<FileEntity>)
-        if (!file) throw new NotFoundError(`file not found: ${id}`, 'file not found')
-        return file
+    public async getFileById(id: string, authorizationHeader: string): Promise<FileEntity> {
+        info('file ' + id)
+        return await this.dmsClient.getFile(id, authorizationHeader)
     }
 
     /**
-     * getDownloadTarget method resolves which physical path to stream for a download request:
-     * the degraded copy when quality is 'low' and one exists, otherwise the original
+     * downloadFile method streams a file's bytes from DMS: the degraded copy when quality is
+     * 'low' and one exists, otherwise the original
      * @param {string} id
      * @param {'low'|'high'} quality
-     * @returns {{path: string, mimeType: string, originalName: string}}
+     * @param {string} authorizationHeader the caller's bearer token, forwarded to DMS as-is
+     * @returns {DownloadTarget}
     */
-    @loggedMethod('finds the file to stream')
-    public async getDownloadTarget(
+    @loggedMethod('opens a file of the DMS for streaming')
+    public async downloadFile(
         id: string,
-        quality: 'low' | 'high'
-    ): Promise<{ path: string, mimeType: string, originalName: string }> {
-        const file = await this.getFileById(id)
-        const useLowQuality = quality === 'low' && !!file.lowQualityPath
-        const targetPath = useLowQuality ? file.lowQualityPath : file.originalPath
-        if (useLowQuality) {
-            return {
-                path: targetPath,
-                mimeType: 'image/jpeg',
-                originalName: `${path.parse(file.originalName).name}.jpg`
-            }
-        }
-        return { path: targetPath, mimeType: file.mimeType, originalName: file.originalName }
-    }
-
-    private extractExtension(originalName: string): string {
-        const ext = path.extname(originalName)
-        return ext || '.bin'
-    }
-
-    private getUploadDir(): string {
-        return process.env.FILE_UPLOAD_DIR || './uploads'
-    }
-
-    private getLowQualityJpegQuality(): number {
-        return Number(process.env.FILE_LOW_QUALITY_JPEG_QUALITY) || 20
-    }
-
-    private getLowQualityMaxWidth(): number {
-        return Number(process.env.FILE_LOW_QUALITY_MAX_WIDTH) || 320
+        quality: 'low' | 'high',
+        authorizationHeader: string
+    ): Promise<DownloadTarget> {
+        info('file ' + id + ' quality=' + quality)
+        return await this.dmsClient.downloadFile(id, quality, authorizationHeader)
     }
 }

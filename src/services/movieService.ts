@@ -5,7 +5,7 @@ import { FindOptions, IMovieRepository, SortOptions } from "../types/repositorie
 import { BadRequestError, NotFoundError } from "../utils/error/Error"
 import { v4 as uuidv4 } from "uuid"
 import _ from "lodash"
-import { FileService } from "./fileService"
+import { DownloadTarget, FileService } from "./fileService"
 
 @component({
     name: 'MovieService',
@@ -28,45 +28,53 @@ export class MovieService {
     }
 
     /**
-     * uploadImage method stores the given file under the 'movie' category via fileService,
-     * then updates the movie record to reference the resulting file's id
+     * uploadImage method stores the given file in the DMS under the 'movie' category, then links it
+     * to the movie. The token of the caller is passed on, so the DMS checks their permissions too.
      * @param {string} id
      * @param {Express.Multer.File} file
      * @param {string} uploadedBy
-     * @returns {MovieEntity|null}
+     * @param {string} authorizationHeader
+     * @returns {MovieEntity}
     */
     @loggedMethod('stores an image and links it to the movie')
     public async uploadImage(
         id: string,
         file: Express.Multer.File,
-        uploadedBy: string
-    ): Promise<MovieEntity | null> {
+        uploadedBy: string,
+        authorizationHeader: string
+    ): Promise<MovieEntity> {
         info('movie ' + id)
-        const existingMovie = await this.movieRepository.findOne({ id })
-        if (!existingMovie) throw new NotFoundError(`movie not found: ${id}`, 'movie not found')
-        const fileEntity = await this.fileService.uploadFile(file, { category: 'movie', uploadedBy })
-        const movie = await this.movieRepository.updateOne({ id }, { image: fileEntity.id } as Partial<MovieEntity>)
-        return movie
+        await this.getExisting(id)
+        const { id: image } = await this.fileService.uploadFile(
+            file, { category: 'movie', uploadedBy }, authorizationHeader
+        )
+        return await this.movieRepository.updateOne({ id }, { image })
     }
 
     /**
-     * streamImage method resolves the physical file to stream for a movie's image,
-     * delegating the quality-based path resolution to fileService
+     * downloadImage method opens the image of a movie for streaming
      * @param {string} id
      * @param {'low'|'high'} quality
-     * @returns {{path: string, mimeType: string, originalName: string}}
+     * @param {string} authorizationHeader
+     * @returns {DownloadTarget}
     */
-    @loggedMethod('finds the image file of a movie')
-    public async streamImage(
+    @loggedMethod('opens the image of a movie')
+    public async downloadImage(
         id: string,
-        quality: 'low' | 'high'
-    ): Promise<{ path: string, mimeType: string, originalName: string }> {
+        quality: 'low' | 'high',
+        authorizationHeader: string
+    ): Promise<DownloadTarget> {
+        const movie = await this.getExisting(id)
+        if (!movie.image) throw new NotFoundError(`movie has no image: ${id}`, 'movie has no image')
+        return await this.fileService.downloadFile(movie.image, quality, authorizationHeader)
+    }
+
+    private async getExisting(id: string): Promise<MovieEntity> {
         const movie = await this.movieRepository.findOne({ id })
         if (!movie) throw new NotFoundError(`movie not found: ${id}`, 'movie not found')
-        if (!movie.image) throw new NotFoundError(`movie has no image: ${id}`, 'movie has no image')
-        
-        return await this.fileService.getDownloadTarget(movie.image, quality)
+        return movie
     }
+
     /**
      * getAllMovies method take care of fetching all visible movie data from the db
      * @returns {UserEntity[]} returns with all MovieEntity via movieRepository

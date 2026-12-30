@@ -1,5 +1,4 @@
 import { MovieEntity } from "./Movie"
-import { FileEntity } from "./File"
 
 
 export interface IEntity {
@@ -37,16 +36,10 @@ export interface IRepository<T extends IEntity = IEntity> {
     increment(filter: Partial<T>, field: NumericKeys<T>, by?: number): Promise<void>
 }
 
-// [INFRASTRUCTURE]
-export interface IFileRepository<T extends FileEntity=FileEntity> extends IRepository<T> {}
-
 // [EXAMPLE] Remove and add your own domain repository interfaces
 export interface IMovieRepository<T extends MovieEntity=MovieEntity> extends IRepository<T> {}
 
 export interface IRepositories {
-    // [INFRASTRUCTURE]
-    File?: IFileRepository<FileEntity>
-
     // ================================================================
     // [BUSINESS] Add your domain repository types here.
     // When bootstrapping a new app: remove Movie below and add your own.

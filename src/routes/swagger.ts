@@ -10,12 +10,15 @@ const oidcScopes = {
 }
 
 /**
- * Builds the API description. It offers only the logins that are switched on, and it is public:
- * never put a secret in here.
+ * Builds the API description. It contains only what is switched on, and it is public: never put a
+ * secret in here.
  * @param {NodeJS.ProcessEnv} env
  */
 export function createSwaggerDocument(env: NodeJS.ProcessEnv = process.env) {
-    const { PROTOCOL: protocol, URL: url, PORT: port, OIDC_ISSUER: issuer, BUILT_IN_LOGIN: builtInLogin } = env
+    const {
+        PROTOCOL: protocol, URL: url, PORT: port,
+        OIDC_ISSUER: issuer, BUILT_IN_LOGIN: builtInLogin, DMS_API_URL: dmsUrl
+    } = env
     const { name, version, description } = packageJson
     const isBuiltInLoginOn = builtInLogin === 'true'
 
@@ -28,8 +31,10 @@ export function createSwaggerDocument(env: NodeJS.ProcessEnv = process.env) {
             tags: [
                 ...(isBuiltInLoginOn ? [{ name: 'Auth', description: 'Built-in login, signup and users' }] : []),
                 { name: 'Movie', description: 'Movie (example)' },
-                { name: 'General', description: 'File upload and download' }
+                ...(dmsUrl ? [{ name: 'File', description: 'File upload and download - stored in the DMS' }] : [])
             ],
+            // every endpoint takes a token of any configured login, unless it says `security: []`
+            security: [...(issuer ? [{ OidcAuth: [] }] : []), { BearerAuth: [] }],
             components: {
                 securitySchemes: {
                     BearerAuth: {
@@ -54,7 +59,11 @@ export function createSwaggerDocument(env: NodeJS.ProcessEnv = process.env) {
                 }
             }
         },
-        apis: ['./src/routes/*', ...(isBuiltInLoginOn ? ['./src/builtInLogin/routes/*'] : [])]
+        // the routes that need the DMS are not mounted without it
+        apis: [
+            dmsUrl ? './src/routes/*.ts' : './src/routes/!(file|movieImage).ts',
+            ...(isBuiltInLoginOn ? ['./src/builtInLogin/routes/*.ts'] : [])
+        ]
     })
 }
 

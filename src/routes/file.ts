@@ -14,9 +14,7 @@ const fileController = FileController.getInstance()
  * /api/file:
  *   post:
  *     summary: Upload a new file
- *     tags: [General]
- *     security:
- *        - BearerAuth: []
+ *     tags: [File]
  *     requestBody:
  *       required: true
  *       content:
@@ -63,9 +61,7 @@ router.post('/',
  * /api/file/multiple:
  *   post:
  *     summary: Upload multiple files at once
- *     tags: [General]
- *     security:
- *        - BearerAuth: []
+ *     tags: [File]
  *     requestBody:
  *       required: true
  *       content:
@@ -117,19 +113,49 @@ router.post('/multiple',
  * @swagger
  * /api/file/all:
  *   get:
- *     summary: Retrieve a list of uploaded files
- *     tags: [General]
- *     security:
- *        - BearerAuth: []
+ *     summary: Retrieve a page of uploaded files
+ *     description: >
+ *       Returns the file metadata records between offset and offset + limit, in the order DMS lists
+ *       them, together with totalCount, the number of all matching records. Without limit every
+ *       record from offset on is returned.
+ *     tags: [File]
  *     parameters:
  *       - in: query
  *         name: category
  *         schema:
  *           type: string
  *         description: filter the list to files uploaded under this category
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 0
+ *           example: 20
+ *         description: The maximum number of records to return, all of them when omitted or 0
+ *       - in: query
+ *         name: offset
+ *         schema:
+ *           type: integer
+ *           minimum: 0
+ *           example: 0
+ *         description: The number of records to skip before starting to collect the result set
  *     responses:
  *       200:
- *         description: a list of file metadata records
+ *         description: a page of file metadata records and the number of all matching records
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 items:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                 totalCount:
+ *                   type: integer
+ *                   example: 42
+ *       400:
+ *         description: limit or offset is not a non-negative integer
  */
 router.get('/all',
     requireJwt,
@@ -142,9 +168,7 @@ router.get('/all',
  * /api/file/{id}:
  *   get:
  *     summary: Retrieve a file's metadata
- *     tags: [General]
- *     security:
- *        - BearerAuth: []
+ *     tags: [File]
  *     parameters:
  *       - in: path
  *         name: id
@@ -168,9 +192,7 @@ router.get('/:id',
  * /api/file/{id}/download:
  *   get:
  *     summary: Download a file's bytes, streamed from disk
- *     tags: [General]
- *     security:
- *        - BearerAuth: []
+ *     tags: [File]
  *     parameters:
  *       - in: path
  *         name: id

@@ -1,5 +1,4 @@
 import express from 'express'
-import fs from 'fs'
 import { MovieService } from '../services/movieService'
 import { listRequestParams, MovieEntity } from '../types/Movie'
 import { component, describe, info, loggedMethod } from '@flowstory/node'
@@ -164,7 +163,8 @@ export class MovieController {
             const { id } = req.params
             if (!req.file) throw new BadRequestError('image file is required')
             const userId = (req as AppRequest).user.id
-            const movie = await this.movieService.uploadImage(id, req.file, userId)
+            const authorizationHeader = req.headers.authorization as string
+            const movie = await this.movieService.uploadImage(id, req.file, userId, authorizationHeader)
             res.json(movie)
         } catch (e) {
             next(e)
@@ -182,11 +182,11 @@ export class MovieController {
         try {
             const { id } = req.params
             const quality = req.query.quality === 'low' ? 'low' : 'high'
-            const target = await this.movieService.streamImage(id, quality)
+            const authorizationHeader = req.headers.authorization as string
+            const target = await this.movieService.downloadImage(id, quality, authorizationHeader)
             res.type(target.mimeType)
-            const stream = fs.createReadStream(target.path)
-            stream.on('error', (err) => next(err))
-            stream.pipe(res)
+            target.stream.on('error', (err) => next(err))
+            target.stream.pipe(res)
         } catch (e) {
             next(e)
         }

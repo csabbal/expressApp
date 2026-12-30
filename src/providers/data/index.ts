@@ -30,7 +30,7 @@ export class DataSourceFactory {
  * new database by adding a new entry, nothing else in this file changes.
  * (The built-in login registers its own database, see builtInLogin/dataSource.ts.)
  *
- * Built at module load, not lazily: entity schema files (Movie/File/...) call
+ * Built at module load, not lazily: entity schema files (Movie/...) call
  * getConnection(name) and register models on it eagerly at import time. ES
  * module imports fully resolve before src/index.ts's own body - its
  * initDataSource calls included - ever runs, so every DataSource's Connection
@@ -45,14 +45,6 @@ const dataSourceProperties: Record<string, DatabaseProperties> = {
         user: process.env.MOVIE_DB_USERNAME,
         password: process.env.MOVIE_DB_PASSWORD,
         database: process.env.MOVIE_DB_DATABASE
-    },
-    general: {
-        type: process.env.GENERAL_DB_TYPE,
-        host: process.env.GENERAL_DB_HOST,
-        port: process.env.GENERAL_DB_PORT,
-        user: process.env.GENERAL_DB_USERNAME,
-        password: process.env.GENERAL_DB_PASSWORD,
-        database: process.env.GENERAL_DB_DATABASE
     }
 }
 

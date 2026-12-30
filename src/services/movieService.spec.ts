@@ -32,9 +32,9 @@ describe('MovieService', () => {
         it('should upload the file under the movie category and store its id on the movie', async () => {
             const file = { originalname: 'poster.png' } as Express.Multer.File
 
-            const result = await movieService.uploadImage('movie-1', file, 'user-1')
+            const result = await movieService.uploadImage('movie-1', file, 'user-1', 'Bearer t')
 
-            expect(fileService.uploadFile.calledOnceWith(file, { category: 'movie', uploadedBy: 'user-1' }))
+            expect(fileService.uploadFile.calledOnceWith(file, { category: 'movie', uploadedBy: 'user-1' }, 'Bearer t'))
                 .to.be.true
             expect(movieRepository.updateOne.calledOnceWith({ id: 'movie-1' }, { image: 'file-1' })).to.be.true
             expect(result).to.deep.equal({ id: 'movie-1', image: 'file-1' })
@@ -45,7 +45,7 @@ describe('MovieService', () => {
             const file = { originalname: 'poster.png' } as Express.Multer.File
 
             try {
-                await movieService.uploadImage('missing-movie', file, 'user-1')
+                await movieService.uploadImage('missing-movie', file, 'user-1', 'Bearer t')
                 expect.fail('expected NotFoundError to be thrown')
             } catch (e) {
                 expect(e).to.be.instanceOf(NotFoundError)

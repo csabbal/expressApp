@@ -1,8 +1,6 @@
 import dotenv from 'dotenv'
 import { MovieModel } from "../entities/Movie.schema"
-import { FileModel } from "../entities/File.schema"
 import { MovieRepository } from "./Movie.repository"
-import { FileRepository } from "./File.repository"
 import { IRepositories } from "../types/repositories"
 dotenv.config()
 
@@ -18,14 +16,6 @@ export class RepositoryFactory {
     repositories: IRepositories = {} as any
 
     create() {
-        switch (process.env.GENERAL_DB_TYPE) { // [INFRASTRUCTURE]
-            case 'mongo':
-                this.repositories.File = new FileRepository(FileModel)
-                break
-            default:
-                throw new Error('general database type is unknown')
-        }
-
         // ================================================================
         // [BUSINESS] Register your domain repositories here.
         // When bootstrapping a new app: remove the movie case below and add your own.
@@ -46,9 +36,6 @@ function initRepositories() {
     return factory.repositories
 }
 const repositories = initRepositories()
-
-// [INFRASTRUCTURE] Keep these exports
-export const fileRepository = repositories.File
 
 // [EXAMPLE] Remove and add your own domain repository exports
 export const movieRepository = repositories.Movie

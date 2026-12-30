@@ -1,7 +1,6 @@
 import express from 'express'
 import { MovieController } from '../controllers/movieController'
 import { requireJwt, verifyPrivileges } from '../providers/auth'
-import { singleFileUpload } from '../utils/upload/multer'
 
 // get the current router instance
 const router = express.Router()
@@ -15,8 +14,6 @@ const movieController = MovieController.getInstance()
  *   get:
  *     summary: Retrieve a list of movies
  *     tags: [Movie]
- *     security:
- *        - BearerAuth: [] 
  *     responses:
  *       200:
  *         description: A list of movies
@@ -59,8 +56,6 @@ router.get('/all',
  *   get:
  *     summary: Retrieve the total page count list of movies
  *     tags: [Movie]
- *     security:
- *        - BearerAuth: [] 
  *     parameters:
  *       - in: query
  *         name: limit
@@ -111,8 +106,6 @@ router.get('/pageCount',
  *   get:
  *     summary: Retrieve a list of movies
  *     tags: [Movie]
- *     security:
- *        - BearerAuth: [] 
  *     parameters:
  *       - in: query
  *         name: limit
@@ -191,8 +184,6 @@ router.get('/list',
  *   get:
  *     summary: Retrieve a concrete movie
  *     tags: [Movie]
- *     security:
- *        - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -242,8 +233,6 @@ router.get('/:id',
  *   put:
  *     summary: Update a concrete movie
  *     tags: [Movie]
- *     security:
- *        - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -326,8 +315,6 @@ router.put('/:id',
  *   post:
  *     summary: Create a new movie
  *     tags: [Movie]
- *     security:
- *        - BearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -393,83 +380,6 @@ router.post('/',
     requireJwt,
     verifyPrivileges([{ component: 'movie', privilege: 'write' }]),
     movieController.createMovie.bind(movieController)
-)
-
-/**
- * @swagger
- * /api/movie/image/{id}:
- *   post:
- *     summary: Upload (or replace) a movie's image
- *     tags: [Movie]
- *     security:
- *        - BearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: The id of the movie to attach the image to
- *     requestBody:
- *       required: true
- *       content:
- *         multipart/form-data:
- *           schema:
- *             type: object
- *             properties:
- *               image:
- *                 type: string
- *                 format: binary
- *     responses:
- *       200:
- *         description: the movie, with image set to the uploaded file's id
- *       400:
- *         description: no image file was provided
- */
-router.post('/image/:id',
-    requireJwt,
-    verifyPrivileges([{ component: 'movie', privilege: 'write' }]),
-    singleFileUpload('image'),
-    movieController.uploadImage.bind(movieController)
-)
-
-/**
- * @swagger
- * /api/movie/image/{id}:
- *   get:
- *     summary: Download a movie's image, streamed from disk
- *     tags: [Movie]
- *     security:
- *        - BearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: The id of the movie whose image to retrieve
- *       - in: query
- *         name: quality
- *         schema:
- *           type: string
- *           enum: [low, high]
- *           default: high
- *         description: low returns the degraded copy (falls back to the original if none exists)
- *     responses:
- *       200:
- *         description: the image bytes
- *         content:
- *           image/*:
- *             schema:
- *               type: string
- *               format: binary
- *       404:
- *         description: movie not found, or the movie has no image
- */
-router.get('/image/:id',
-    requireJwt,
-    verifyPrivileges([{ component: 'movie', privilege: 'read' }]),
-    movieController.downloadImage.bind(movieController)
 )
 
 export default router

@@ -1,10 +1,11 @@
 import express from 'express'
-import fs from 'fs'
 import { FileService } from '../services/fileService'
 import { FileEntity } from '../types/File'
 import { AppRequest } from '../types/CustomExpress'
 import { component, loggedMethod } from '@flowstory/node'
 import { BadRequestError } from '../utils/error/Error'
+import { PagedResult } from '../types/repositories'
+import { parsePagingParams } from '../utils/paging'
 
 /**
  * This class is about to provide all requests related to uploaded files via fileService
@@ -12,7 +13,7 @@ import { BadRequestError } from '../utils/error/Error'
 @component({
     name: 'FileController',
     capability: 'file-storage',
-    description: 'Handles the requests about files'
+    description: 'Handles the requests about uploaded files'
 })
 export class FileController {
     protected static _instance: FileController
@@ -37,7 +38,8 @@ export class FileController {
         try {
             if (!req.file) throw new BadRequestError('file is required')
             const uploadedBy = (req as AppRequest).user?.id
-            const file: FileEntity = await this.fileService.uploadFile(req.file, { uploadedBy })
+            const authorizationHeader = req.headers.authorization as string
+            const file: FileEntity = await this.fileService.uploadFile(req.file, { uploadedBy }, authorizationHeader)
             res.status(201).json(file)
         } catch (e) {
             next(e)
@@ -59,7 +61,12 @@ export class FileController {
                 throw new BadRequestError('at least one file is required')
             }
             const uploadedBy = (req as AppRequest).user?.id
-            const files: FileEntity[] = await this.fileService.uploadFiles(uploadedFiles, { uploadedBy })
+            const authorizationHeader = req.headers.authorization as string
+            const files: FileEntity[] = await this.fileService.uploadFiles(
+                uploadedFiles,
+                { uploadedBy },
+                authorizationHeader
+            )
             res.status(201).json(files)
         } catch (e) {
             next(e)
@@ -67,17 +74,21 @@ export class FileController {
     }
 
     /**
-     * getAllFiles controller method lists file metadata, optionally filtered by ?category=
+     * getAllFiles controller method lists one page of file metadata, optionally filtered by ?category=,
+     * selected by the optional ?limit= and ?offset=, together with the totalCount of all matching files
      * @param {Request} req
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('answers with the file records')
+    @loggedMethod('answers with one page of file records')
     public async getAllFiles(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const category = req.query.category as string | undefined
-            const files: FileEntity[] = await this.fileService.getAllFiles(category)
-            res.json(files)
+            const authorizationHeader = req.headers.authorization as string
+            const paging = parsePagingParams(req.query)
+            const page: PagedResult<FileEntity> =
+                await this.fileService.getFilePage(category, paging, authorizationHeader)
+            res.json(page)
         } catch (e) {
             next(e)
         }
@@ -93,7 +104,8 @@ export class FileController {
     public async getFileById(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const { id } = req.params
-            const file: FileEntity = await this.fileService.getFileById(id)
+            const authorizationHeader = req.headers.authorization as string
+            const file: FileEntity = await this.fileService.getFileById(id, authorizationHeader)
             res.json(file)
         } catch (e) {
             next(e)
@@ -101,22 +113,23 @@ export class FileController {
     }
 
     /**
-     * downloadFile controller method streams either the original or the degraded copy of a file
+     * downloadFile controller method streams either the original or the degraded copy of a
+     * file, sourced from DMS
      * @param {Request} req
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('streams a file')
+    @loggedMethod('streams a file to the caller')
     public async downloadFile(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const { id } = req.params
             const quality = req.query.quality === 'low' ? 'low' : 'high'
-            const target = await this.fileService.getDownloadTarget(id, quality)
+            const authorizationHeader = req.headers.authorization as string
+            const target = await this.fileService.downloadFile(id, quality, authorizationHeader)
             res.attachment(target.originalName)
             res.type(target.mimeType)
-            const stream = fs.createReadStream(target.path)
-            stream.on('error', (err) => next(err))
-            stream.pipe(res)
+            target.stream.on('error', (err) => next(err))
+            target.stream.pipe(res)
         } catch (e) {
             next(e)
         }

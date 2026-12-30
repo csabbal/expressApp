@@ -52,8 +52,8 @@ describe('data source registry', () => {
 
     describe('initDataSource', () => {
         it('should call buildDataSource on the registered DataSource for the given name', async () => {
-            const buildDataSourceStub = sandbox.stub(dataSources.general, 'buildDataSource').resolves()
-            await initDataSource('general')
+            const buildDataSourceStub = sandbox.stub(dataSources.movie, 'buildDataSource').resolves()
+            await initDataSource('movie')
             expect(buildDataSourceStub.calledOnce).to.be.true
         })
         it('should treat every registered data source the same way', async () => {

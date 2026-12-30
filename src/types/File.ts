@@ -6,8 +6,4 @@ export interface FileEntity extends IEntity {
     size: number
     isImage: boolean
     category: string | null
-    originalPath: string
-    lowQualityPath: string | null
-    uploadedBy: string | null
-    createdAt: Date
 }

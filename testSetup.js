@@ -21,6 +21,5 @@ Object.assign(process.env, {
     GOOGLE_CLIENT_SECRET: 'test-secret',
     JWT_SECRET: 'test-jwt-secret',
     ...database('AUTH'),
-    ...database('MOVIE'),
-    ...database('GENERAL')
+    ...database('MOVIE')
 })

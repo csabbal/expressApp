@@ -1,150 +1,124 @@
 import { expect } from 'chai'
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
 import sinon, { SinonSandbox, SinonStub } from 'sinon'
 import { FileService } from './fileService'
-import { FileRepository } from '../repositories/File.repository'
-import { NotFoundError } from '../utils/error/Error'
-
-const ONE_PX_PNG = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-    'base64'
-)
+import { DmsClient } from '../providers/dms/DmsClient'
 
 describe('FileService', () => {
     let sandbox: SinonSandbox
-    let fileRepository: { create: SinonStub, find: SinonStub, findOne: SinonStub }
+    let dmsClient: {
+        uploadFile: SinonStub, uploadFiles: SinonStub, listFiles: SinonStub,
+        getFile: SinonStub, downloadFile: SinonStub
+    }
     let fileService: FileService
-    let testUploadDir: string
-    let originalUploadDirEnv: string | undefined
 
     beforeEach(() => {
         sandbox = sinon.createSandbox()
-        testUploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'file-service-test-'))
-        originalUploadDirEnv = process.env.FILE_UPLOAD_DIR
-        process.env.FILE_UPLOAD_DIR = testUploadDir
-        fileRepository = {
-            create: sandbox.stub().callsFake(async (data) => data),
-            find: sandbox.stub().resolves([]),
-            findOne: sandbox.stub().resolves(null)
+        dmsClient = {
+            uploadFile: sandbox.stub(),
+            uploadFiles: sandbox.stub(),
+            listFiles: sandbox.stub(),
+            getFile: sandbox.stub(),
+            downloadFile: sandbox.stub()
         }
-        fileService = new FileService(fileRepository as unknown as FileRepository)
+        fileService = new FileService(dmsClient as unknown as DmsClient)
     })
 
     afterEach(() => {
         sandbox.restore()
-        process.env.FILE_UPLOAD_DIR = originalUploadDirEnv
-        fs.rmSync(testUploadDir, { recursive: true, force: true })
     })
 
     describe('uploadFile', () => {
-        it('should write the original and a degraded copy for image uploads, and store both paths', async () => {
+        it('should forward the file, options and auth header to DmsClient.uploadFile', async () => {
             const file = {
-                buffer: ONE_PX_PNG,
-                originalname: 'pixel.png',
-                mimetype: 'image/png',
-                size: ONE_PX_PNG.length
+                buffer: Buffer.from('abc'), originalname: 'a.png', mimetype: 'image/png', size: 3
             } as Express.Multer.File
+            const metadata = {
+                id: 'file-1', originalName: 'a.png', mimeType: 'image/png',
+                size: 3, isImage: true, category: 'task'
+            }
+            dmsClient.uploadFile.resolves(metadata)
 
-            const result = await fileService.uploadFile(file)
+            const result = await fileService.uploadFile(
+                file,
+                { category: 'task', uploadedBy: 'user-1' },
+                'Bearer token-123'
+            )
 
-            expect(result.isImage).to.be.true
-            expect(result.category).to.equal(null)
-            expect(fs.existsSync(result.originalPath)).to.be.true
-            expect(result.lowQualityPath).to.not.equal(null)
-            expect(fs.existsSync(result.lowQualityPath as string)).to.be.true
-            expect(fileRepository.create.calledOnce).to.be.true
+            expect(result).to.deep.equal(metadata)
+            expect(dmsClient.uploadFile.calledOnceWith(
+                { buffer: file.buffer, originalname: 'a.png', mimetype: 'image/png' },
+                { category: 'task', uploadedBy: 'user-1' },
+                'Bearer token-123'
+            )).to.be.true
         })
+    })
 
-        it('should only write the original file for non-image uploads', async () => {
-            const file = {
-                buffer: Buffer.from('not an image'),
-                originalname: 'notes.txt',
-                mimetype: 'text/plain',
-                size: 12
-            } as Express.Multer.File
+    describe('uploadFiles', () => {
+        it('should forward all files in one call to DmsClient.uploadFiles', async () => {
+            const files = [
+                { buffer: Buffer.from('a'), originalname: 'a.png', mimetype: 'image/png', size: 1 },
+                { buffer: Buffer.from('b'), originalname: 'b.png', mimetype: 'image/png', size: 1 }
+            ] as Express.Multer.File[]
+            dmsClient.uploadFiles.resolves([])
 
-            const result = await fileService.uploadFile(file)
+            await fileService.uploadFiles(files, { uploadedBy: 'user-1' }, 'Bearer token-123')
 
-            expect(result.isImage).to.be.false
-            expect(result.lowQualityPath).to.equal(null)
-            expect(fs.existsSync(result.originalPath)).to.be.true
-        })
-
-        it('should store the file under the given category on disk and in the record', async () => {
-            const file = {
-                buffer: ONE_PX_PNG,
-                originalname: 'pixel.png',
-                mimetype: 'image/png',
-                size: ONE_PX_PNG.length
-            } as Express.Multer.File
-
-            const result = await fileService.uploadFile(file, { category: 'movie', uploadedBy: 'user-1' })
-
-            expect(result.category).to.equal('movie')
-            expect(result.uploadedBy).to.equal('user-1')
-            expect(result.originalPath).to.include(path.join(testUploadDir, 'movie'))
+            expect(dmsClient.uploadFiles.calledOnceWith(
+                [
+                    { buffer: files[0].buffer, originalname: 'a.png', mimetype: 'image/png' },
+                    { buffer: files[1].buffer, originalname: 'b.png', mimetype: 'image/png' }
+                ],
+                { uploadedBy: 'user-1' },
+                'Bearer token-123'
+            )).to.be.true
         })
     })
 
     describe('getAllFiles', () => {
-        it('should list all files when no category is given', async () => {
-            await fileService.getAllFiles()
-            expect(fileRepository.find.calledOnceWith(undefined)).to.be.true
+        it('should forward the category and auth header to DmsClient.listFiles', async () => {
+            dmsClient.listFiles.resolves([])
+            await fileService.getAllFiles('task', 'Bearer token-123')
+            expect(dmsClient.listFiles.calledOnceWith('task', 'Bearer token-123')).to.be.true
+        })
+    })
+
+    describe('getFilePage', () => {
+        const files = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id }))
+
+        it('should cut the page out of the DMS list and count every matching file', async () => {
+            dmsClient.listFiles.resolves(files)
+            const result = await fileService.getFilePage('task', { limit: 2, offset: 1 }, 'Bearer token-123')
+            expect(result).to.deep.equal({ items: [{ id: 'b' }, { id: 'c' }], totalCount: 5 })
+            expect(dmsClient.listFiles.calledOnceWith('task', 'Bearer token-123')).to.be.true
         })
 
-        it('should filter by category when given', async () => {
-            await fileService.getAllFiles('movie')
-            expect(fileRepository.find.calledOnceWith({ category: 'movie' })).to.be.true
+        it('should return every file without paging', async () => {
+            dmsClient.listFiles.resolves(files)
+            const result = await fileService.getFilePage(undefined, {}, 'Bearer token-123')
+            expect(result).to.deep.equal({ items: files, totalCount: 5 })
         })
     })
 
     describe('getFileById', () => {
-        it('should throw NotFoundError when the file does not exist', async () => {
-            fileRepository.findOne.resolves(null)
-            try {
-                await fileService.getFileById('missing-id')
-                expect.fail('expected NotFoundError to be thrown')
-            } catch (e) {
-                expect(e).to.be.instanceOf(NotFoundError)
+        it('should forward the id and auth header to DmsClient.getFile', async () => {
+            const metadata = {
+                id: 'file-1', originalName: 'a.png', mimeType: 'image/png',
+                size: 3, isImage: true, category: null
             }
-        })
-
-        it('should return the file record when found', async () => {
-            const stored = { id: 'file-1', originalName: 'a.png' }
-            fileRepository.findOne.resolves(stored)
-            const result = await fileService.getFileById('file-1')
-            expect(result).to.deep.equal(stored)
+            dmsClient.getFile.resolves(metadata)
+            const result = await fileService.getFileById('file-1', 'Bearer token-123')
+            expect(result).to.deep.equal(metadata)
+            expect(dmsClient.getFile.calledOnceWith('file-1', 'Bearer token-123')).to.be.true
         })
     })
 
-    describe('getDownloadTarget', () => {
-        it('should return the original path when quality is high', async () => {
-            fileRepository.findOne.resolves({
-                id: 'file-1', mimeType: 'image/png', originalName: 'a.png',
-                originalPath: '/uploads/file-1/original.png', lowQualityPath: '/uploads/file-1/low.jpg'
-            })
-            const target = await fileService.getDownloadTarget('file-1', 'high')
-            expect(target.path).to.equal('/uploads/file-1/original.png')
-        })
-
-        it('should return the low quality path when quality is low and one exists', async () => {
-            fileRepository.findOne.resolves({
-                id: 'file-1', mimeType: 'image/png', originalName: 'a.png',
-                originalPath: '/uploads/file-1/original.png', lowQualityPath: '/uploads/file-1/low.jpg'
-            })
-            const target = await fileService.getDownloadTarget('file-1', 'low')
-            expect(target.path).to.equal('/uploads/file-1/low.jpg')
-        })
-
-        it('should fall back to the original path when quality is low but no degraded copy exists', async () => {
-            fileRepository.findOne.resolves({
-                id: 'file-1', mimeType: 'application/pdf', originalName: 'a.pdf',
-                originalPath: '/uploads/file-1/original.pdf', lowQualityPath: null
-            })
-            const target = await fileService.getDownloadTarget('file-1', 'low')
-            expect(target.path).to.equal('/uploads/file-1/original.pdf')
+    describe('downloadFile', () => {
+        it('should forward the id, quality and auth header to DmsClient.downloadFile', async () => {
+            const target = { stream: {}, mimeType: 'image/jpeg', originalName: 'a.jpg' }
+            dmsClient.downloadFile.resolves(target)
+            const result = await fileService.downloadFile('file-1', 'low', 'Bearer token-123')
+            expect(result).to.deep.equal(target)
+            expect(dmsClient.downloadFile.calledOnceWith('file-1', 'low', 'Bearer token-123')).to.be.true
         })
     })
 })

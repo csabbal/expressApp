@@ -13,6 +13,7 @@ const signupController = SignupController.getInstance()
  *   post:
  *     summary: register a new local user
  *     tags: [Auth]
+ *     security: []
  *     requestBody:
  *       content:
  *         application/json:

@@ -14,8 +14,6 @@ const userController = UserController.getInstance()
  *   get:
  *     summary: Retrieve a list of users
  *     tags: [Auth]
- *     security:
- *        - BearerAuth: [] 
  *     responses:
  *       200:
  *         description: A list of users

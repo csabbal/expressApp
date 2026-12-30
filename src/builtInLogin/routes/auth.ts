@@ -19,7 +19,7 @@ const authController = AuthController.getInstance()
  *   post:
  *     summary: auth users
  *     tags: [Auth]
- *    
+ *     security: []
  *     requestBody:
  *       content:
  *         application/json:
@@ -57,6 +57,7 @@ if (isGoogleConfigured) {
 *   post:
 *     summary: logout
  *     tags: [Auth]
+ *     security: []
 *     responses:
 *       200:
 *         description: user logged out        
