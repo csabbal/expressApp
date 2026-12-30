@@ -2,13 +2,6 @@ import { MovieEntity } from "./Movie"
 import { PermissionEntity, UserPermissionsEntity } from "./Permission"
 import { UserEntity } from "./User"
 import { FileEntity } from "./File"
-import { TaskTypeEntity } from "./TaskType"
-import { AdditionInMoreStepsEntity } from "./AdditionInMoreSteps"
-import { SubtractionInMoreStepsEntity } from "./SubtractionInMoreSteps"
-import { TaskFailureEntity } from "./TaskFailure"
-import { TaskSuccessEntity } from "./TaskSuccess"
-import { RewardEntity } from "./Reward"
-import { TestEntity } from "./Test"
 
 
 export interface IEntity {
@@ -44,19 +37,6 @@ export interface IFileRepository<T extends FileEntity=FileEntity> extends IRepos
 // [EXAMPLE] Remove and add your own domain repository interfaces
 export interface IMovieRepository<T extends MovieEntity=MovieEntity> extends IRepository<T> {}
 
-// [EXAMPLE]
-export interface ITaskTypeRepository<T extends TaskTypeEntity=TaskTypeEntity> extends IRepository<T> {}
-export interface IAdditionInMoreStepsRepository<
-    T extends AdditionInMoreStepsEntity=AdditionInMoreStepsEntity
-> extends IRepository<T> {}
-export interface ISubtractionInMoreStepsRepository<
-    T extends SubtractionInMoreStepsEntity=SubtractionInMoreStepsEntity
-> extends IRepository<T> {}
-export interface ITaskFailureRepository<T extends TaskFailureEntity=TaskFailureEntity> extends IRepository<T> {}
-export interface ITaskSuccessRepository<T extends TaskSuccessEntity=TaskSuccessEntity> extends IRepository<T> {}
-export interface IRewardRepository<T extends RewardEntity=RewardEntity> extends IRepository<T> {}
-export interface ITestRepository<T extends TestEntity=TestEntity> extends IRepository<T> {}
-
 export interface IRepositories {
     // [INFRASTRUCTURE] Keep these — required for auth to work
     User?: IUserRepository<UserEntity>
@@ -66,16 +46,7 @@ export interface IRepositories {
 
     // ================================================================
     // [BUSINESS] Add your domain repository types here.
-    // When bootstrapping a new app: remove Movie/TaskType/AdditionInMoreSteps/
-    // SubtractionInMoreSteps below and add your own. TaskFailure/Reward are
-    // real business logic (not example domain code) - keep them.
+    // When bootstrapping a new app: remove Movie below and add your own.
     // ================================================================
     Movie?: IMovieRepository<MovieEntity> // [EXAMPLE]
-    TaskType?: ITaskTypeRepository<TaskTypeEntity> // [EXAMPLE]
-    AdditionInMoreSteps?: IAdditionInMoreStepsRepository<AdditionInMoreStepsEntity> // [EXAMPLE]
-    SubtractionInMoreSteps?: ISubtractionInMoreStepsRepository<SubtractionInMoreStepsEntity> // [EXAMPLE]
-    TaskFailure?: ITaskFailureRepository<TaskFailureEntity>
-    TaskSuccess?: ITaskSuccessRepository<TaskSuccessEntity>
-    Reward?: IRewardRepository<RewardEntity>
-    Test?: ITestRepository<TestEntity>
 }

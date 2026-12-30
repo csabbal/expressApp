@@ -13,9 +13,6 @@
     "test:watch": "TS_NODE_PROJECT=tsconfig.test.json mocha --watch --watch-files 'src/**/*.ts'",
     "typedoc": "typedoc --entryPointStrategy Expand src",
     "seed:movies": "TS_NODE_PROJECT=tsconfig.scripts.json ts-node scripts/seedMovies.ts",
-    "seed:additionInMoreSteps": "TS_NODE_PROJECT=tsconfig.scripts.json ts-node scripts/seedAdditionInMoreSteps.ts",
-    "seed:substructionInMoreSteps": "TS_NODE_PROJECT=tsconfig.scripts.json ts-node scripts/seedSubstructionInMoreSteps.ts",
-    "seed:taskTypes": "TS_NODE_PROJECT=tsconfig.scripts.json ts-node scripts/seedTaskTypes.ts",
     "seed:auth": "TS_NODE_PROJECT=tsconfig.scripts.json ts-node scripts/seedAuth.ts",
     "lint": "eslint"
   },

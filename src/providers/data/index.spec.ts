@@ -57,8 +57,8 @@ describe('data source registry', () => {
             expect(buildDataSourceStub.calledOnce).to.be.true
         })
         it('should treat every registered data source the same way', async () => {
-            const buildDataSourceStub = sandbox.stub(dataSources.learning, 'buildDataSource').resolves()
-            await initDataSource('learning')
+            const buildDataSourceStub = sandbox.stub(dataSources.movie, 'buildDataSource').resolves()
+            await initDataSource('movie')
             expect(buildDataSourceStub.calledOnce).to.be.true
         })
         it('should throw for an unregistered data source name', async () => {
@@ -74,8 +74,8 @@ describe('data source registry', () => {
     describe('getConnection', () => {
         it('should return the connection from the registered DataSource for the given name', () => {
             const fakeConnection = {} as any
-            sandbox.stub(dataSources.learning, 'getConnection').returns(fakeConnection)
-            expect(getConnection('learning')).to.equal(fakeConnection)
+            sandbox.stub(dataSources.movie, 'getConnection').returns(fakeConnection)
+            expect(getConnection('movie')).to.equal(fakeConnection)
         })
     })
 })

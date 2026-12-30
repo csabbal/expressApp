@@ -29,23 +29,13 @@ export class DataSourceFactory {
  * there is no "the primary one" special case, just entries in this map. Add a
  * new database by adding a new entry, nothing else in this file changes.
  *
- * Built at module load, not lazily: entity schema files (Movie/User/...,
- * TaskType/AdditionInMoreSteps/SubtractionInMoreSteps/...) call
+ * Built at module load, not lazily: entity schema files (Movie/User/...) call
  * getConnection(name) and register models on it eagerly at import time. ES
  * module imports fully resolve before src/index.ts's own body - its
  * initDataSource calls included - ever runs, so every DataSource's Connection
  * object has to exist by then regardless.
  */
 const dataSourceProperties: Record<string, DatabaseProperties> = {
-    // [EXAMPLE] backs the learning TaskType/AdditionInMoreSteps/SubtractionInMoreSteps resources
-    learning: {
-        type: process.env.LEARNING_DB_TYPE,
-        host: process.env.LEARNING_DB_HOST,
-        port: process.env.LEARNING_DB_PORT,
-        user: process.env.LEARNING_DB_USERNAME,
-        password: process.env.LEARNING_DB_PASSWORD,
-        database: process.env.LEARNING_DB_DATABASE
-    },
     auth: {
         type: process.env.AUTH_DB_TYPE,
         host: process.env.AUTH_DB_HOST,

@@ -4,25 +4,11 @@ import { UserModel } from "../entities/User.schema"
 import { MovieModel } from "../entities/Movie.schema"
 import { UserPermissionsModel } from "../entities/UserPermissions.schema"
 import { FileModel } from "../entities/File.schema"
-import { TaskTypeModel } from "../entities/TaskType.schema"
-import { AdditionInMoreStepsModel } from "../entities/AdditionInMoreSteps.schema"
-import { SubtractionInMoreStepsModel } from "../entities/SubtractionInMoreSteps.schema"
-import { TaskFailureModel } from "../entities/TaskFailure.schema"
-import { TaskSuccessModel } from "../entities/TaskSuccess.schema"
-import { RewardModel } from "../entities/Reward.schema"
-import { TestModel } from "../entities/Test.schema"
 import { PermissionRepository } from "./Permission.repository"
 import { UserRepository } from "./User.repository"
 import { MovieRepository } from "./Movie.repository"
 import { UserPermissionsRepository } from "./UserPermissions.repository"
 import { FileRepository } from "./File.repository"
-import { TaskTypeRepository } from "./TaskType.repository"
-import { AdditionInMoreStepsRepository } from "./AdditionInMoreSteps.repository"
-import { SubtractionInMoreStepsRepository } from "./SubtractionInMoreSteps.repository"
-import { TaskFailureRepository } from "./TaskFailure.repository"
-import { TaskSuccessRepository } from "./TaskSuccess.repository"
-import { RewardRepository } from "./Reward.repository"
-import { TestRepository } from "./Test.repository"
 import { IRepositories } from "../types/repositories"
 dotenv.config()
 
@@ -59,10 +45,7 @@ export class RepositoryFactory {
 
         // ================================================================
         // [BUSINESS] Register your domain repositories here.
-        // When bootstrapping a new app: remove the movie/TaskType/
-        // AdditionInMoreSteps/SubtractionInMoreSteps cases below and add your own.
-        // TaskFailure/Reward (registered below, alongside the learning DB cases) are
-        // real business logic (not example domain code) - keep them.
+        // When bootstrapping a new app: remove the movie case below and add your own.
         // ================================================================
         switch (process.env.MOVIE_DB_TYPE) { // [EXAMPLE]
             case 'mongo':
@@ -70,25 +53,6 @@ export class RepositoryFactory {
                 break
             default:
                 throw new Error('movie database type is unknown')
-        }
-
-        // [EXAMPLE] TaskType/AdditionInMoreSteps/SubtractionInMoreSteps are backed
-        // by the 'learning' DataSource (see providers/data/index.ts) - their Models
-        // are already bound to that connection in their schema files.
-        switch (process.env.LEARNING_DB_TYPE) {
-            case 'mongo':
-                this.repositories.TaskType = new TaskTypeRepository(TaskTypeModel)
-                this.repositories.AdditionInMoreSteps =
-                    new AdditionInMoreStepsRepository(AdditionInMoreStepsModel)
-                this.repositories.SubtractionInMoreSteps =
-                    new SubtractionInMoreStepsRepository(SubtractionInMoreStepsModel)
-                this.repositories.TaskFailure = new TaskFailureRepository(TaskFailureModel)
-                this.repositories.TaskSuccess = new TaskSuccessRepository(TaskSuccessModel)
-                this.repositories.Reward = new RewardRepository(RewardModel)
-                this.repositories.Test = new TestRepository(TestModel)
-                break
-            default:
-                throw new Error('learning database type is unknown')
         }
     }
 
@@ -108,12 +72,3 @@ export const fileRepository = repositories.File
 
 // [EXAMPLE] Remove and add your own domain repository exports
 export const movieRepository = repositories.Movie
-
-// [EXAMPLE] Remove and add your own domain repository exports
-export const taskTypeRepository = repositories.TaskType
-export const additionInMoreStepsRepository = repositories.AdditionInMoreSteps
-export const subtractionInMoreStepsRepository = repositories.SubtractionInMoreSteps
-export const taskFailureRepository = repositories.TaskFailure
-export const taskSuccessRepository = repositories.TaskSuccess
-export const rewardRepository = repositories.Reward
-export const testRepository = repositories.Test

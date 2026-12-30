@@ -13,8 +13,7 @@ import { DatabaseProperties } from "../../types/Database"
  * make the connection to the database
  * the proper logging
  *
- * Every Mongo DataSource - the app's primary DB, the learning DB, any future
- * one - is handled identically here: its own named connection via
+ * Every Mongo DataSource - every database of the app - is handled identically here: its own named connection via
  * mongoose.createConnection(), never the ambient mongoose default connection.
  * There is no "the primary one is special" branch.
  */
