@@ -134,3 +134,6 @@ dist
 # Worktrees (git worktree add)
 .worktrees/
 
+# The private key: everybody creates their own, see README.md
+keys/*
+!keys/.gitkeep
