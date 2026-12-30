@@ -1,97 +1,59 @@
+import bcrypt from 'bcrypt'
 import dotenv from 'dotenv'
 import { MongoClient } from 'mongodb'
+import { v4 as uuidv4 } from 'uuid'
 
 dotenv.config()
 
 /**
- * Snapshot of the auth db's real dev data (users/permissions/userpermissions),
- * as it existed before the auth/movie database split. Field shapes are kept
- * exactly as stored today - e.g. permission ids are numbers, not the uuid
- * strings IEntity elsewhere expects, and userpermissions documents have no
- * top-level `id` field - rather than "corrected" to match the current schema.
+ * Invented users for development. Their passwords are written here on purpose, so never seed a
+ * database that anybody else can reach.
  */
-interface PermissionDoc {
-    id: number
-    component: string
-    privilege: string
-}
-
-interface UserPermissionsDoc {
-    userId: string
-    permissions: PermissionDoc[]
-}
-
-interface UserDoc {
-    id: string
-    googleId?: string
-    name: string
-    fullName: string
-    email: string
-    jwtSecureCode: string
-    password?: string
-}
-
-const permissions: PermissionDoc[] = [
-    { id: 1, component: 'all', privilege: 'read' },
-    { id: 2, component: 'all', privilege: 'write' }
-]
-
-const userPermissions: UserPermissionsDoc[] = [
+const accounts = [
     {
-        userId: '7a58a862-7a9d-4882-9e4c-2384fc83bf57',
-        permissions: [
-            { id: 1, component: 'all', privilege: 'read' },
-            { id: 2, component: 'all', privilege: 'write' }
-        ]
-    },
-    {
-        userId: '0f51988c-2a0c-4942-b63d-436a327a6457',
-        permissions: [
-            { id: 2, component: 'invoices', privilege: 'read' },
-            { id: 2, component: 'invoices', privilege: 'write' },
-            { id: 3, component: 'movie', privilege: 'read' },
-            { id: 4, component: 'movie', privilege: 'write' },
-            { id: 5, component: 'file', privilege: 'read' },
-            { id: 6, component: 'file', privilege: 'write' }
-        ]
-    }
-]
-
-const users: UserDoc[] = [
-    {
-        id: '7a58a862-7a9d-4882-9e4c-2384fc83bf56',
-        googleId: '103806383530174973574',
-        name: 'Balázs Csabán',
-        fullName: 'Balázs Csabán',
-        email: 'bcsaban@admin.com',
-        jwtSecureCode: 'e32cec62-1b9a-44a0-9eb6-a9cb475cb484'
-    },
-    {
-        id: '7a58a862-7a9d-4882-9e4c-2384fc83bf57',
-        googleId: '103806383530174973574',
+        id: '11111111-1111-4111-8111-111111111111',
         name: 'admin',
-        fullName: 'admin admin',
-        email: 'csabanbalazs@admin.com',
-        jwtSecureCode: 'e32cec62-1b9a-44a0-9eb6-a9cb475cb484',
-        password: '$2b$10$nrMCz4gJNCci2JIThuEvLedK84V81Lc4OMEESqA2lDuR8qAfRgMHC'
+        fullName: 'Example Admin',
+        email: 'admin@example.com',
+        password: 'admin-password',
+        permissions: [['all', 'read'], ['all', 'write']]
     },
     {
-        id: 'd8a3c4f1-7f8f-4f7e-bd04-5db9f3160ed3',
-        name: 'adminUser',
-        fullName: 'adminUser',
-        email: 'admin@admin.com',
-        jwtSecureCode: 'c79be0b0-36a6-4d8a-bf2f-2f1902f49e66',
-        password: '$2b$10$ZgPIoJiM6zCivutp9YMmkuQVPoc2a6oeCkD4LX7D7/uljkE4uHYCy'
-    },
-    {
-        id: '0f51988c-2a0c-4942-b63d-436a327a6457',
-        name: 'csabanbalazs@gmail.com',
-        fullName: 'csabanbalazs@gmail.com',
-        email: 'csabanbalazs@gmail.com',
-        jwtSecureCode: '6e0f28a4-9013-44ff-ad10-42b33b5147fb',
-        password: '$2b$10$H.xh9UZwqyd.F6DEM0ArMO9pHVhjKhzxpI0e95z11vuTwkl6Ao1QC'
+        id: '22222222-2222-4222-8222-222222222222',
+        name: 'user',
+        fullName: 'Example User',
+        email: 'user@example.com',
+        password: 'user-password',
+        permissions: [
+            ['movie', 'read'], // [EXAMPLE]
+            ['review', 'read'], ['review', 'write'], // [EXAMPLE]
+            ['viewing', 'read'], ['viewing', 'write'], // [EXAMPLE]
+            ['file', 'read']
+        ]
     }
 ]
+
+/** Every permission has one record, which the users share */
+const permissionIds = new Map<string, string>()
+function toPermission([component, privilege]: string[]) {
+    const key = `${component}:${privilege}`
+    if (!permissionIds.has(key)) permissionIds.set(key, uuidv4())
+    return { id: permissionIds.get(key), component, privilege }
+}
+
+async function createDocuments() {
+    const users = await Promise.all(accounts.map(async ({ id, name, fullName, email, password }) => ({
+        id, name, fullName, email, jwtSecureCode: uuidv4(), password: await bcrypt.hash(password, 10)
+    })))
+    const userPermissions = accounts.map(({ id, permissions }) => ({
+        id: uuidv4(), userId: id, permissions: permissions.map(toPermission)
+    }))
+    const permissions = [...permissionIds].map(([key, id]) => {
+        const [component, privilege] = key.split(':')
+        return { id, component, privilege }
+    })
+    return { users, userPermissions, permissions }
+}
 
 async function seed() {
     if (!process.argv.includes('--yes')) {
@@ -112,6 +74,7 @@ async function seed() {
     await client.connect()
     const db = client.db(database)
 
+    const { users, userPermissions, permissions } = await createDocuments()
     const collections: [string, unknown[]][] = [
         ['permissions', permissions],
         ['userpermissions', userPermissions],
