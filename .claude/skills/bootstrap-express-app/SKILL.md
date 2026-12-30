@@ -12,7 +12,8 @@ Creates a new app from this template. It takes over the way of building, never t
 - **Name** in kebab-case (`shop-api`), and one sentence about **what the app does**
 - **Resources**: what it manages, and which of them belong to another one or are a process
 - **Login**: `external` (tokens of the `oauth` service; recommended, and needed for files), `built-in` (own users), or `both`
-- **Folder**, normally next to `expressApp`
+- **Optional parts**, listed in `parts.mjs` next to the script. Name one only if the app needs it; none is chosen without asking
+- **Folder**, normally next to `expressApp`. It must be empty, or hold only `PRD/` and its git repository
 
 ## Steps
 
@@ -20,13 +21,13 @@ Creates a new app from this template. It takes over the way of building, never t
 
    ```bash
    node <expressApp>/.claude/skills/bootstrap-express-app/bootstrap.mjs \
-     --dir <folder> --name <name> --description "<sentence>" --login <external|built-in|both>
+     --dir <folder> --name <name> --description "<sentence>" --login <external|built-in|both> [--with <part>,<part>]
    ```
 
 2. **Prepare it**, in the new folder:
 
    ```bash
-   git init -b main
+   [ -d .git ] || git init -b main
    npm install
    cp .env.sample .env
    openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout keys/server.key -out keys/server.cert -subj "/CN=localhost"
