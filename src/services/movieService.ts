@@ -4,6 +4,7 @@ import { movieRepository } from "../repositories"
 import { FindOptions, IMovieRepository, SortOptions } from "../types/repositories"
 import { BadRequestError, NotFoundError } from "../utils/error/Error"
 import { v4 as uuidv4 } from "uuid"
+import _ from "lodash"
 import { FileService } from "./fileService"
 
 export class MovieService {
@@ -90,8 +91,8 @@ export class MovieService {
     */
     @loggedMethod('[MovieService] getMoviesPageCount')
     public async getMoviesPageCount(queryParams: listRequestParams): Promise<number> {
-        const {limit, offset, ...filteringQueryParams} = queryParams
-        const movies = await this.getMovies(filteringQueryParams as listRequestParams)
+        const { limit } = queryParams
+        const movies = await this.getMovies(_.omit(queryParams, ['limit', 'offset']) as listRequestParams)
         return Math.round(movies.length / (limit ?? 1))
     }
 

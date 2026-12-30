@@ -4,6 +4,6 @@
       "module": "CommonJS",
       "rootDir": "."
     },
-    "include": ["scripts/**/*.ts", "src/**/*"],
+    "include": ["scripts/**/*.ts"],
     "exclude": ["node_modules"]
 }

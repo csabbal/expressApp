@@ -32,9 +32,9 @@ describe('JWTOidcStrategy', () => {
     })
 
     describe('verifyUser', () => {
-        it('should return an object with id and email when the payload has an id', async () => {
+        it('should return an object with id, email and permissions when the payload has an id', async () => {
             const result = await jwtOidcStrategyInstance.verifyUser(payload)
-            expect(result).to.deep.equal({ id: payload.id, email: payload.email })
+            expect(result).to.deep.equal({ id: payload.id, email: payload.email, permissions: payload.permissions })
         })
         it('should not call the user repository', async () => {
             await jwtOidcStrategyInstance.verifyUser(payload)
@@ -74,7 +74,11 @@ describe('JWTOidcStrategy', () => {
         it('should call done with the result of verifyUser', async () => {
             await result(payload, callbackFunction)
             expect(callbackFunction.args[0][0]).to.equal(null)
-            expect(callbackFunction.args[0][1]).to.deep.equal({ id: payload.id, email: payload.email })
+            expect(callbackFunction.args[0][1]).to.deep.equal({
+                id: payload.id,
+                email: payload.email,
+                permissions: payload.permissions
+            })
         })
 
         it('should call done with the error when verifyUser throws', async () => {
