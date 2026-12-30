@@ -1,5 +1,5 @@
 import { DatabaseProperties } from "../../types/Database"
-import { logger, LoggerClass } from "../../utils/logger/logger"
+import { logger } from '@flowstory/node'
 import {Mongoose, Connection} from "mongoose"
 
 /**
@@ -10,7 +10,7 @@ export abstract class DataSource {
     protected connectionString:string
     protected connection!: Connection
     constructor(protected data:DatabaseProperties, protected ODM: Mongoose) {
-        logger.info(this.data.type+' connection string: ' + LoggerClass.objectToString(data))
+        logger.info(`${data.type} database: ${data.database}`)
     }
 
     // a method to set the custom logging
@@ -18,7 +18,7 @@ export abstract class DataSource {
 
     // a method to assemble a connectionString from the field data
     setConnectionString():void {
-        this.connectionString =  LoggerClass.objectToString(this.data)
+        this.connectionString = JSON.stringify(this.data)
      }
 
     // returns the underlying Connection, created up front by the subclass constructor

@@ -1,7 +1,7 @@
 import { expect } from 'chai'
 import mongoose from 'mongoose'
 import sinon, { SinonSandbox, SinonSpy } from 'sinon'
-import { logger } from '../../utils/logger/logger'
+import { getResources, logger } from '@flowstory/node'
 import MongoDataSource from './MongoDataSource'
 
 describe('MongoDataSource', () => {
@@ -50,6 +50,13 @@ describe('MongoDataSource', () => {
                 { monitorCommands: true, serverMonitoringMode: 'auto' })
             ).to.be.true
         })
+
+        it('should add the database to the resources of the app', async () => {
+            sandbox.stub(datasource.getConnection(), 'openUri').resolves()
+            await datasource.connectoToDatabase()
+            const [resource] = getResources().filter(({ name }) => name === 'database')
+            expect(resource).to.include({ kind: 'database', status: 'ready' })
+        })
     })
 
     describe('setLogging', () => {
@@ -77,6 +84,11 @@ describe('MongoDataSource', () => {
                 connection.on('commandStarted', (_data: any) => {
                     expect(logInfoStub.args[0][0]).deep.equal(`[db][commandStarted]${expectedCommand}`)
                 })
+            })
+            it('should mask passwords in a command', () => {
+                connection.emit('commandStarted', { command: { insert: 'users', password: 'secret-pw' } })
+                expect(logInfoStub.args[0][0]).to.equal(
+                    '[db][commandStarted]{"insert":"users","password":"[REDACTED]"}')
             })
             it('should be called in order to make log notes via logger if commandFailed happens', async () => {
                 connection.emit('commandFailed', { command: expectedCommand })

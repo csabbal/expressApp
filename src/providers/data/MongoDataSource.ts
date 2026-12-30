@@ -2,7 +2,7 @@ import "reflect-metadata"
 import { CommandFailedEvent, CommandStartedEvent, CommandSucceededEvent } from 'mongodb'
 import { Mongoose } from 'mongoose'
 
-import { logger, LoggerClass } from "../../utils/logger/logger"
+import { describe, loggedInit, logger } from '@flowstory/node'
 import { DataSource } from "./DataSource"
 import { DatabaseProperties } from "../../types/Database"
 
@@ -32,15 +32,15 @@ export default class MongoDataSource extends DataSource {
 
     setLogging() {
         this.connection.on('commandStarted', (data: CommandStartedEvent) => {
-            logger.info("[db][commandStarted]" + JSON.stringify(data.command))
+            logger.info("[db][commandStarted]" + describe(data.command))
         })
 
         this.connection.on('commandFailed', (data: CommandFailedEvent) => {
-            logger.info("[db][commandFailed]" + LoggerClass.objectToString(data.failure))
+            logger.info("[db][commandFailed]" + describe(data.failure))
         })
 
         this.connection.on('commandSucceeded', (data: CommandSucceededEvent) => {
-            logger.info("[db][commandSucceeded]" + LoggerClass.objectToString(data.reply))
+            logger.info("[db][commandSucceeded]" + describe(data.reply))
         })
     }
 
@@ -50,6 +50,7 @@ export default class MongoDataSource extends DataSource {
             `/${this.data.database}?authSource=admin`
     }
 
+    @loggedInit('database', self => self.data.database)
     async connectoToDatabase() {
         await this.connection.openUri(
             this.connectionString,

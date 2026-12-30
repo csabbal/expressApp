@@ -1,6 +1,5 @@
 import { expect } from 'chai'
-import sinon, { SinonSandbox, SinonSpy, SinonStub } from 'sinon'
-import { loggerInstance } from "../../utils/logger/logger"
+import sinon, { SinonSandbox, SinonStub } from 'sinon'
 import { AuthService } from './authService'
 import { UserPermissionsRepository } from '../repositories/UserPermissions.repository'
 
@@ -17,12 +16,10 @@ describe('AuthService', () => {
     }
     const userPermissions = { userId: 1, permissions: ['read'] }
     let generateJWT: SinonStub
-    let loggerSpy: SinonSpy
     let authServiceInstance: AuthService
     let userPermissionRepository: { findOne: SinonStub }
     beforeEach(() => {
         sandbox = sinon.createSandbox()
-        loggerSpy = sandbox.spy(loggerInstance.logger, 'info')
         generateJWT = sandbox.stub().resolves('token')
         userPermissionRepository = { findOne: sandbox.stub().resolves(userPermissions) } as any
     })
@@ -43,11 +40,6 @@ describe('AuthService', () => {
                 userPermissionRepository as unknown as UserPermissionsRepository,
                 generateJWT)
         })
-        it('should call the logger method', async () => {
-            await authServiceInstance.callback(mockUser)
-            expect(loggerSpy.callCount > 0).to.be.true
-        })
-
         it('should call generateJwt with empty array if the searching doesnt return with results', async () => {
             userPermissionRepository = { findOne: sandbox.stub().resolves(null) } as any
             authServiceInstance = new AuthService(

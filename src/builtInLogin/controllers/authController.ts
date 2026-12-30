@@ -1,11 +1,16 @@
 import express, { NextFunction, Request, Response } from 'express'
 import { AuthService } from '../services/authService'
 import { UserEntity } from '../types/User'
-import { loggedMethod } from '../../utils/logger/logger'
+import { component, loggedMethod } from '@flowstory/node'
 
 /**
  * This class is about to provides all requests of the authentication related endpoints via auth service 
  */
+@component({
+    name: 'AuthController',
+    capability: 'login',
+    description: 'Handles the requests about logging in'
+})
 export class AuthController {
     protected static _instance: AuthController
     constructor(private authService: AuthService) { }
@@ -27,7 +32,7 @@ export class AuthController {
      * @param {Response} res 
      * @param {NextFunction} next 
      */
-    @loggedMethod('[AuthController]')
+    @loggedMethod('answers with the token of the user')
     public async authCallback(req: Request, res: Response, next: NextFunction) {
         try {
             const user = req.user as UserEntity
@@ -43,7 +48,7 @@ export class AuthController {
      * @param {Response} res 
      * @param {NextFunction} next 
      */
-    @loggedMethod('[AuthController]')
+    @loggedMethod('ends the session')
     public async logout(req: express.Request, res: express.Response, next: express.NextFunction) {
         req.logout(function (err) {
             if (err) { return next(err) }

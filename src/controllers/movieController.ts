@@ -2,7 +2,7 @@ import express from 'express'
 import fs from 'fs'
 import { MovieService } from '../services/movieService'
 import { listRequestParams, MovieEntity } from '../types/Movie'
-import { loggedMethod, logger, LoggerClass } from '../utils/logger/logger'
+import { component, describe, info, loggedMethod } from '@flowstory/node'
 import _ from 'lodash'
 import { BadRequestError } from '../utils/error/Error'
 import { AppRequest } from '../types/CustomExpress'
@@ -10,6 +10,11 @@ import { AppRequest } from '../types/CustomExpress'
 /**
  * This class is about to provides all requests of the user related endpoints via user service 
  */
+@component({
+    name: 'MovieController',
+    capability: 'movies',
+    description: 'Handles the requests about movies'
+})
 export class MovieController {
     protected static _instance: MovieController
 
@@ -29,7 +34,7 @@ export class MovieController {
      * @param {Response} res 
      * @param {NextFunction} next 
      */
-    @loggedMethod('[MovieController] getAllMovies')
+    @loggedMethod('answers with all movies')
     public async getAllMovies(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const movies: MovieEntity[] = await this.movieService.getAllMovies()
@@ -46,7 +51,7 @@ export class MovieController {
      * @param {Response} res 
      * @param {NextFunction} next 
      */
-    @loggedMethod('[MovieController] getMovies')
+    @loggedMethod('answers with the movies matching the query')
     public async getMovies(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const params = req.query as unknown as listRequestParams
@@ -54,7 +59,7 @@ export class MovieController {
             if (params.sort && !Array.isArray(params.sort)) {
                 params.sort = [params.sort]
             }
-            logger.info('[getMovies] params' + LoggerClass.objectToString(params))
+            info('params ' + describe(params))
             // checking the querystring paramaters
             if (_.isNaN(params.limit)) throw new BadRequestError('limit is not a number')
             if (_.isNaN(params.offset)) throw new BadRequestError('offset is not a number')
@@ -75,7 +80,7 @@ export class MovieController {
      * @param {Response} res 
      * @param {NextFunction} next 
      */
-    @loggedMethod('[MovieController] getMovies')
+    @loggedMethod('answers with the number of pages')
     public async getMoviesPageCount(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const params = req.query as unknown as listRequestParams
@@ -83,7 +88,7 @@ export class MovieController {
             if (params.sort && !Array.isArray(params.sort)) {
                 params.sort = [params.sort]
             }
-            logger.info('[getMoviesPageCount] params' + LoggerClass.objectToString(params))
+            info('params ' + describe(params))
             // checking the querystring paramaters
             if (_.isNaN(params.limit)) throw new BadRequestError('limit is not a number')
             if (!_.isArray(params?.sort || [])) throw new BadRequestError('sort is not an array')
@@ -103,7 +108,7 @@ export class MovieController {
      * @param {Response} res 
      * @param {NextFunction} next 
      */
-    @loggedMethod('[MovieController] getMovieById')
+    @loggedMethod('answers with one movie')
     public async getMovieById(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const { id } = req.params
@@ -120,7 +125,7 @@ export class MovieController {
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('[MovieController] updateMovie')
+    @loggedMethod('changes a movie from the body')
     public async updateMovie(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const { id } = req.params
@@ -137,7 +142,7 @@ export class MovieController {
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('[MovieController] createMovie')
+    @loggedMethod('creates a movie from the body')
     public async createMovie(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const movie: MovieEntity = await this.movieService.createMovie(req.body)
@@ -153,7 +158,7 @@ export class MovieController {
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('[MovieController] uploadImage')
+    @loggedMethod('stores the image of a movie')
     public async uploadImage(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const { id } = req.params
@@ -172,11 +177,10 @@ export class MovieController {
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('[MovieController] downloadImage')
+    @loggedMethod('streams the image of a movie')
     public async downloadImage(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const { id } = req.params
-            logger.info('downloadImage',id)
             const quality = req.query.quality === 'low' ? 'low' : 'high'
             const target = await this.movieService.streamImage(id, quality)
             res.type(target.mimeType)

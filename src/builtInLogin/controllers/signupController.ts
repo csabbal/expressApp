@@ -1,9 +1,15 @@
 import express from 'express'
+import { component, loggedMethod } from '@flowstory/node'
 import { SignupService } from '../services/signupService'
 
 /**
  * This class is about to provide the local signup endpoint via signup service
  */
+@component({
+    name: 'SignupController',
+    capability: 'accounts',
+    description: 'Handles the requests about signing up'
+})
 export class SignupController {
     protected static _instance: SignupController
 
@@ -22,11 +28,8 @@ export class SignupController {
      * @param {Request} req
      * @param {Response} res
      * @param {NextFunction} next
-     *
-     * Note: intentionally NOT decorated with @loggedMethod — req.body contains
-     * the plaintext signup password, and the decorator logs safeStringify(args)
-     * at debug level, which would leak it.
      */
+    @loggedMethod('creates a user from the body')
     public async signupLocal(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const createdUser = await this.signupService.signup(req.body)

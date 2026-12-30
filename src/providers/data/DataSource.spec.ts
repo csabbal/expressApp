@@ -2,6 +2,7 @@ import { expect } from 'chai'
 import sinon, { SinonSandbox } from 'sinon'
 import { DataSource } from './DataSource'
 import mongoose from 'mongoose'
+import { logger } from '@flowstory/node'
 
 class TestDataSource extends DataSource {
     constructor(data: any, ODM: any) {
@@ -26,6 +27,14 @@ describe('DataSource', () => {
     })
     afterEach(() => {
         sandbox.restore()
+    })
+
+    describe('constructor', () => {
+        it('should log the database, but not how to log in to it', () => {
+            const info = sandbox.spy(logger, 'info')
+            new TestDataSource({ ...databaseProperties, user: 'root-user', password: 'secret-pw' }, mongoose)
+            expect(info.args).to.deep.equal([['mongo database: database']])
+        })
     })
 
     describe('setConnectionString', () => {

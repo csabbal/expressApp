@@ -1,7 +1,7 @@
 import passport from 'passport-local'
 import AuthStrategy from './authStrategy'
 import { userRepository } from '../repositories'
-import { logger } from '../../utils/logger/logger'
+import { logger } from '@flowstory/node'
 import { UserEntity } from '../types/User'
 import crypt from '../utils/Crypt'
 const options = {

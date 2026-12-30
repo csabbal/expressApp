@@ -1,6 +1,7 @@
 import dotenv from 'dotenv'
 import { NextFunction, Request, Response } from 'express'
 import multer from 'multer'
+import { keepContext } from '@flowstory/node'
 import { BadRequestError } from '../error/Error'
 
 dotenv.config()
@@ -20,12 +21,12 @@ const uploadMiddleware = multer({
  * @param {string} fieldName the multipart form field name holding the file
  */
 export function singleFileUpload(fieldName: string) {
-    return (req: Request, res: Response, next: NextFunction) => {
+    return keepContext((req: Request, res: Response, next: NextFunction) => {
         uploadMiddleware.single(fieldName)(req, res, (err: any) => {
             if (err) return next(new BadRequestError(err.message, 'file upload failed'))
             next()
         })
-    }
+    })
 }
 
 /**
@@ -37,10 +38,10 @@ export function singleFileUpload(fieldName: string) {
  * @param {number} maxFiles the maximum number of files accepted in one request
  */
 export function multipleFileUpload(fieldName: string, maxFiles: number = maxCount) {
-    return (req: Request, res: Response, next: NextFunction) => {
+    return keepContext((req: Request, res: Response, next: NextFunction) => {
         uploadMiddleware.array(fieldName, maxFiles)(req, res, (err: any) => {
             if (err) return next(new BadRequestError(err.message, 'file upload failed'))
             next()
         })
-    }
+    })
 }

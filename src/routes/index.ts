@@ -1,6 +1,8 @@
 import express from 'express'
 import movieRouter from './movie'
 import fileRouter from './file' // [INFRASTRUCTURE]
+import { resourcesHandler } from '@flowstory/node'
+import { requireJwt } from '../providers/auth'
 import swaggerUi from 'swagger-ui-express'
 import { createSwaggerDocument, createSwaggerUiOptions } from './swagger'
 
@@ -11,6 +13,9 @@ export const router = express.Router()
 router.use('/docs', swaggerUi.serve, swaggerUi.setup(createSwaggerDocument(), createSwaggerUiOptions()))
 
 router.use('/file', fileRouter) // [INFRASTRUCTURE]
+
+// [INFRASTRUCTURE] the databases this app opened and their status, for FlowStory
+router.get('/flowstory/resources', requireJwt, resourcesHandler)
 
 // ================================================================
 // [BUSINESS] Register your domain routes here.

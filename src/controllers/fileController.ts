@@ -3,12 +3,17 @@ import fs from 'fs'
 import { FileService } from '../services/fileService'
 import { FileEntity } from '../types/File'
 import { AppRequest } from '../types/CustomExpress'
-import { loggedMethod } from '../utils/logger/logger'
+import { component, loggedMethod } from '@flowstory/node'
 import { BadRequestError } from '../utils/error/Error'
 
 /**
  * This class is about to provide all requests related to uploaded files via fileService
  */
+@component({
+    name: 'FileController',
+    capability: 'file-storage',
+    description: 'Handles the requests about files'
+})
 export class FileController {
     protected static _instance: FileController
 
@@ -27,7 +32,7 @@ export class FileController {
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('[FileController] uploadFile')
+    @loggedMethod('stores one uploaded file')
     public async uploadFile(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             if (!req.file) throw new BadRequestError('file is required')
@@ -46,7 +51,7 @@ export class FileController {
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('[FileController] uploadFiles')
+    @loggedMethod('stores several uploaded files')
     public async uploadFiles(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const uploadedFiles = req.files as Express.Multer.File[] | undefined
@@ -67,7 +72,7 @@ export class FileController {
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('[FileController] getAllFiles')
+    @loggedMethod('answers with the file records')
     public async getAllFiles(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const category = req.query.category as string | undefined
@@ -84,7 +89,7 @@ export class FileController {
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('[FileController] getFileById')
+    @loggedMethod('answers with one file record')
     public async getFileById(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const { id } = req.params
@@ -101,7 +106,7 @@ export class FileController {
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('[FileController] downloadFile')
+    @loggedMethod('streams a file')
     public async downloadFile(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const { id } = req.params

@@ -2,7 +2,7 @@ import { v4 as uuidv4 } from 'uuid'
 import crypt from '../utils/Crypt'
 import { UserEntity } from '../types/User'
 import { SignupRequestBody } from '../types/Signup'
-import { loggedMethod } from '../../utils/logger/logger'
+import { component, loggedMethod } from '@flowstory/node'
 import { userRepository } from '../repositories'
 import { IUserRepository } from '../types/repositories'
 import { BadRequestError, ConflictError } from '../../utils/error/Error'
@@ -16,6 +16,11 @@ export type CreatedUser = Pick<UserEntity, 'id' | 'name' | 'email'>
  * This class take care about registering new local users: validating input,
  * enforcing uniqueness and persisting the new user via userRepository
  */
+@component({
+    name: 'SignupService',
+    capability: 'accounts',
+    description: 'Creates the accounts of new users'
+})
 export class SignupService {
     protected static _instance: SignupService
     constructor(protected userRepository: IUserRepository) { }
@@ -37,6 +42,7 @@ export class SignupService {
      * @param {SignupRequestBody} data
      * @returns {Promise<CreatedUser>}
      */
+    @loggedMethod('checks the input and creates the user')
     public async signup(data: SignupRequestBody): Promise<CreatedUser> {
         this.validate(data)
         await this.assertNotTaken(data.username, data.email)
@@ -52,7 +58,6 @@ export class SignupService {
      * @param {string} hashedPassword
      * @returns {Promise<CreatedUser>}
      */
-    @loggedMethod('[SignupService]')
     private async createUser(username: string, email: string, hashedPassword: string): Promise<CreatedUser> {
         const newUser = {
             id: uuidv4(),

@@ -7,12 +7,29 @@ import bodyParser from 'body-parser'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import router from './routes/index'
-import AsyncLocalStorageClass from './utils/asyncLocalStorage/asyncLocalStorage'
-import { loggerInstance, logger } from './utils/logger/logger'
+import { flowStoryMiddleware, initFlowStory, logger } from '@flowstory/node'
 import { errorHandlerMiddleware } from './utils/error/Error'
 import { addExternalLogin, addPassportToApp, tokenLogins } from './providers/auth'
+import * as packageJson from '../package.json'
 
 dotenv.config()
+const { version } = packageJson
+initFlowStory({
+  app: 'express-app',
+  description: 'Template of our REST APIs, with movies as the example',
+  version,
+  // every capability used in a @component has to be listed here
+  capabilities: {
+    movies: 'the movie catalog', // [EXAMPLE]
+    'file-storage': 'uploading and downloading files',
+    login: 'logging in with a password or Google', // [BUILT-IN LOGIN]
+    accounts: 'signing up and listing users', // [BUILT-IN LOGIN]
+    permissions: 'what each user may do' // [BUILT-IN LOGIN]
+  },
+  logDir: './logs',
+  // `code` also covers jwtSecureCode and the code Google sends
+  maskKeys: ['email', 'code', 'googleId']
+})
 const { PORT: appPort, PROTOCOL: appProtocol } = process.env
 
 const options = {
@@ -34,9 +51,8 @@ if (process.env.BUILT_IN_LOGIN === 'true') { // [BUILT-IN LOGIN]
 } // [BUILT-IN LOGIN]
 tokenLogins.assertAny()
 
-// add the middlewares
-app.use(AsyncLocalStorageClass.requestIdMiddleware)
-app.use(loggerInstance.logMiddleware.bind(loggerInstance))
+// add the request ID and the access log
+app.use(flowStoryMiddleware)
 
 // add the routes
 app.use('/api', router)

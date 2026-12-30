@@ -1,6 +1,5 @@
 import { expect } from 'chai'
-import sinon, { SinonSandbox, SinonSpy, SinonStub } from 'sinon'
-import { loggerInstance } from '../../utils/logger/logger'
+import sinon, { SinonSandbox, SinonStub } from 'sinon'
 import { SignupService } from './signupService'
 import { UserRepository } from '../repositories/User.repository'
 import { BadRequestError, ConflictError } from '../../utils/error/Error'
@@ -9,7 +8,6 @@ import crypt from '../utils/Crypt'
 let sandbox: SinonSandbox
 
 describe('SignupService', () => {
-    let loggerSpy: SinonSpy
     let hashValueStub: SinonStub
     let signupServiceInstance: SignupService
     let userRepository: { findOne: SinonStub, create: SinonStub }
@@ -26,7 +24,6 @@ describe('SignupService', () => {
 
     beforeEach(() => {
         sandbox = sinon.createSandbox()
-        loggerSpy = sandbox.spy(loggerInstance.logger, 'info')
         hashValueStub = sandbox.stub(crypt, 'hashValue').resolves(hashedPassword)
         userRepository = {
             findOne: sandbox.stub().resolves(null),
@@ -46,11 +43,6 @@ describe('SignupService', () => {
     })
 
     describe('signup', () => {
-        it('should call the logger method', async () => {
-            await signupServiceInstance.signup(validData)
-            expect(loggerSpy.callCount > 0).to.be.true
-        })
-
         it('should throw BadRequestError when username is a non-string value (NoSQL injection attempt)', async () => {
             try {
                 await signupServiceInstance.signup({ ...validData, username: { $ne: null } } as any)

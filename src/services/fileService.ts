@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { fileRepository } from '../repositories'
 import { IFileRepository } from '../types/repositories'
 import { FileEntity } from '../types/File'
-import { loggedMethod, logger } from '../utils/logger/logger'
+import { component, info, loggedMethod } from '@flowstory/node'
 import { NotFoundError } from '../utils/error/Error'
 
 export interface UploadFileOptions {
@@ -13,6 +13,11 @@ export interface UploadFileOptions {
     uploadedBy?: string
 }
 
+@component({
+    name: 'FileService',
+    capability: 'file-storage',
+    description: 'Stores and reads files'
+})
 export class FileService {
     protected static _instance: FileService
     constructor(protected fileRepository: IFileRepository) { }
@@ -35,8 +40,9 @@ export class FileService {
      * @param {UploadFileOptions} options
      * @returns {FileEntity}
     */
+    @loggedMethod('stores one file')
     public async uploadFile(file: Express.Multer.File, options: UploadFileOptions = {}): Promise<FileEntity> {
-        logger.info('[FileService] uploadFile ' + file.originalname)
+        info('file ' + file.originalname)
         const id = uuidv4()
         const extension = this.extractExtension(file.originalname)
         const targetDir = path.join(this.getUploadDir(), options.category ?? '', id)
@@ -78,6 +84,7 @@ export class FileService {
      * @param {UploadFileOptions} options
      * @returns {FileEntity[]}
     */
+    @loggedMethod('stores several files')
     public async uploadFiles(
         files: Express.Multer.File[],
         options: UploadFileOptions = {}
@@ -90,7 +97,7 @@ export class FileService {
      * @param {string} category
      * @returns {FileEntity[]}
     */
-    @loggedMethod('[FileService] getAllFiles')
+    @loggedMethod('lists the file records')
     public async getAllFiles(category?: string): Promise<FileEntity[]> {
         return await this.fileRepository.find(category ? ({ category } as Partial<FileEntity>) : undefined)
     }
@@ -100,7 +107,7 @@ export class FileService {
      * @param {string} id
      * @returns {FileEntity}
     */
-    @loggedMethod('[FileService] getFileById')
+    @loggedMethod('loads one file record')
     public async getFileById(id: string): Promise<FileEntity> {
         const file = await this.fileRepository.findOne({ id } as Partial<FileEntity>)
         if (!file) throw new NotFoundError(`file not found: ${id}`, 'file not found')
@@ -114,7 +121,7 @@ export class FileService {
      * @param {'low'|'high'} quality
      * @returns {{path: string, mimeType: string, originalName: string}}
     */
-    @loggedMethod('[FileService] getDownloadTarget')
+    @loggedMethod('finds the file to stream')
     public async getDownloadTarget(
         id: string,
         quality: 'low' | 'high'

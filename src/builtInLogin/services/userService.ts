@@ -1,8 +1,13 @@
 import { UserEntity } from "../types/User"
-import { loggedMethod } from "../../utils/logger/logger"
+import { component, loggedMethod } from '@flowstory/node'
 import { userRepository } from "../repositories"
 import { IUserRepository } from "../types/repositories"
 
+@component({
+    name: 'UserService',
+    capability: 'accounts',
+    description: 'Reads the users'
+})
 export class UserService {
     protected static _instance: UserService
     constructor(protected userRepository:IUserRepository){}
@@ -21,7 +26,7 @@ export class UserService {
      * getAllUsers method take care about fetching all visible user data from the db
      * @returns {UserEntity} returns with all UserEntity via userRepository
      */
-    @loggedMethod('[UserService]')
+    @loggedMethod('lists all users')
     public async getAllUsers(): Promise<UserEntity[]> {
         const users = await this.userRepository.find()
         return users

@@ -1,6 +1,6 @@
 import passportJwt, { ExtractJwt } from 'passport-jwt'
 import jwksRsa from 'jwks-rsa'
-import { logger, LoggerClass } from '../../utils/logger/logger'
+import { describe, logger } from '@flowstory/node'
 import { AuthenticatedUser } from '../../types/Permission'
 
 /**
@@ -12,7 +12,7 @@ export class JWTOidcStrategy {
 
     async verifyUser(payload: any): Promise<AuthenticatedUser | false> {
         try {
-            logger.debug('[jwt-oidc verify] ' + LoggerClass.objectToString(payload))
+            logger.debug('[jwt-oidc verify] ' + describe(payload))
             if (!payload?.id) throw new Error('unauthorized')
             return {
                 id: payload.id,

@@ -69,6 +69,8 @@ web_modules/
 
 # Output of 'npm pack'
 *.tgz
+# the flowstory package is not on npm, see "Logging" in CLAUDE.md
+!vendor/*.tgz
 
 # Yarn Integrity file
 .yarn-integrity

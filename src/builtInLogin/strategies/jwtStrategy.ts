@@ -5,7 +5,7 @@ import { IUserPermissionsRepository, IUserRepository } from '../types/repositori
 import { AuthenticatedUser, PermissionEntity } from '../../types/Permission'
 import { UserEntity } from '../types/User'
 import crypt from '../utils/Crypt'
-import { logger } from '../../utils/logger/logger'
+import { logger } from '@flowstory/node'
 import { jwtSecret } from '../settings'
 import AuthStrategy from './authStrategy'
 

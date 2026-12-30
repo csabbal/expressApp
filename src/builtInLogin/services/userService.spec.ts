@@ -1,18 +1,15 @@
 import { expect } from 'chai'
-import sinon, { SinonSandbox, SinonSpy, SinonStub } from 'sinon'
-import { loggerInstance } from "../../utils/logger/logger"
+import sinon, { SinonSandbox, SinonStub } from 'sinon'
 import { UserService } from './userService'
 import { UserRepository } from '../repositories/User.repository'
 
 let sandbox: SinonSandbox
 
 describe('UserService', () => {
-    let loggerSpy: SinonSpy
     let userServiceInstance: UserService
     let userRepository: { find: SinonStub }
     beforeEach(() => {
         sandbox = sinon.createSandbox()
-        loggerSpy = sandbox.spy(loggerInstance.logger, 'info')
         userRepository = { find: sandbox.stub().resolves() } as any
     })
     afterEach(() => {
@@ -30,11 +27,6 @@ describe('UserService', () => {
         beforeEach(() => {
             userServiceInstance = new UserService(userRepository as unknown as UserRepository)
         })
-        it('should call the logger method', async () => {
-            await userServiceInstance.getAllUsers()
-            expect(loggerSpy.callCount > 0).to.be.true
-        })
-
         describe('userRepository find', () => {
             it('should be called in order to list all users', async () => {
                 await userServiceInstance.getAllUsers()

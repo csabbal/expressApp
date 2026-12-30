@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid'
-import { logger } from "../../utils/logger/logger"
+import { logger } from '@flowstory/node'
 import { _StrategyOptionsBase } from 'passport-google-oauth20'
 import { UserEntity } from "../types/User"
 import { IUserRepository } from '../types/repositories'

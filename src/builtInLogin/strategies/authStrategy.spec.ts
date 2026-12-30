@@ -1,6 +1,5 @@
 import { expect } from 'chai'
-import sinon, { SinonSandbox, SinonSpy, SinonStub } from 'sinon'
-import { loggerInstance } from '../../utils/logger/logger'
+import sinon, { SinonSandbox, SinonStub } from 'sinon'
 import AuthStrategy from './authStrategy'
 import { UserRepository } from '../repositories/User.repository'
 
@@ -8,7 +7,6 @@ class TestAuthStrategyClass extends AuthStrategy { }
 
 describe('AuthStrategy', () => {
     let sandbox: SinonSandbox
-    let loggerSpy: SinonSpy
     let authStrategyInstance: AuthStrategy
     let userRepository: { create: SinonStub, findOne: SinonStub }
     const options = {
@@ -42,7 +40,6 @@ describe('AuthStrategy', () => {
     beforeEach(() => {
         sandbox = sinon.createSandbox()
         oauth2 = { Strategy: sandbox.stub() }
-        loggerSpy = sandbox.spy(loggerInstance.logger, 'info')
         userRepository = {
             create: sandbox.stub().resolves(mockUser),
             findOne: sandbox.stub().resolves(mockUser)
@@ -55,11 +52,6 @@ describe('AuthStrategy', () => {
 
     describe('createNewUserFromAuthUser', () => {
 
-
-        it('should call the logger method', async () => {
-            await authStrategyInstance.createNewUserFromAuthUser({})
-            expect(loggerSpy.calledOnce).to.be.true
-        })
 
         describe('userRepository create', () => {
             beforeEach(async () => {

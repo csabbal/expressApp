@@ -1,5 +1,5 @@
 import express, { Request, Response, NextFunction } from 'express'
-import { logger } from '../logger/logger'
+import { logger } from '@flowstory/node'
 
 /**
  * BadRequestError class will be instantiated if the error which occured is caused by the fault of the client

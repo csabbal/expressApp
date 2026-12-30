@@ -1,11 +1,16 @@
 import express from 'express'
 import { UserService } from '../services/userService'
 import { UserEntity } from '../types/User'
-import { loggedMethod } from '../../utils/logger/logger'
+import { component, loggedMethod } from '@flowstory/node'
 
 /**
  * This class is about to provides all requests of the user related endpoints via user service 
  */
+@component({
+    name: 'UserController',
+    capability: 'accounts',
+    description: 'Handles the requests about users'
+})
 export class UserController {
     protected static _instance: UserController
 
@@ -25,7 +30,7 @@ export class UserController {
      * @param {Response} res 
      * @param {NextFunction} next 
      */
-    @loggedMethod('[UserController]')
+    @loggedMethod('answers with all users')
     public async getAllUsers(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
             const users: UserEntity[] = await this.userService.getAllUsers()

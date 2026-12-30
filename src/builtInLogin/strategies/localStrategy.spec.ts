@@ -3,7 +3,7 @@ import sinon, { SinonSandbox, SinonStub } from 'sinon'
 import { UserRepository } from '../repositories/User.repository'
 import { CustomLocalStrategy } from './localStrategy'
 import crypt from '../utils/Crypt'
-import { loggerInstance } from '../../utils/logger/logger'
+import { logger } from '@flowstory/node'
 
 let sandbox: SinonSandbox
 
@@ -73,7 +73,7 @@ describe('LocalStrategy', () => {
             callBackFunction = authStrategyInstance.getAuthCallBack()
         })
         it('should never log the password, neither on success nor on failure', async () => {
-            const levels = ['debug', 'info', 'error'].map(level => sandbox.spy(loggerInstance.logger, level as any))
+            const levels = ['debug', 'info', 'error'].map(level => sandbox.spy(logger, level as any))
             await callBackFunction('user', 'my-password', () => { })
             userRepository.findOne.rejects(new Error('no database'))
             await callBackFunction('user', 'my-password', () => { })

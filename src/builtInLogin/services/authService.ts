@@ -1,10 +1,15 @@
-import { loggedMethod } from "../../utils/logger/logger"
+import { component, loggedMethod } from '@flowstory/node'
 import { jwtStrategyInstance } from '../strategies/jwtStrategy'
 import { userPermissionsRepository } from "../repositories"
 import { UserEntity } from "../types/User"
 import { GenerateJwt } from "../types/Permission"
 import { IUserPermissionsRepository } from "../types/repositories"
 
+@component({
+    name: 'AuthService',
+    capability: 'login',
+    description: 'Issues the tokens of the built-in login'
+})
 export class AuthService {
     protected static _instance: AuthService
     constructor(
@@ -31,7 +36,7 @@ export class AuthService {
      * @param {UserEntity} user 
      * @returns {Promise<{token:string}>}
      */
-    @loggedMethod('[AuthService]')
+    @loggedMethod('creates a token with the permissions of the user')
     public async callback(user:UserEntity): Promise<{token:string}> {
         const userPermissions = (await this.userPermissionRepository.findOne({userId:user.id}))
         const permissions = userPermissions ? userPermissions.permissions : [] 
