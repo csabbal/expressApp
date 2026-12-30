@@ -1,6 +1,5 @@
 import express from 'express'
 import { UserService } from '../services/userService'
-import { UserEntity } from '../types/User'
 import { component, loggedMethod } from '@flowstory/node'
 
 /**
@@ -33,7 +32,7 @@ export class UserController {
     @loggedMethod('answers with all users')
     public async getAllUsers(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
-            const users: UserEntity[] = await this.userService.getAllUsers()
+            const users = await this.userService.getAllUsers()
             res.json(users)
         } catch (e) {
             next(e)

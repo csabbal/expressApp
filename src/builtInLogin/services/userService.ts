@@ -23,12 +23,12 @@ export class UserService {
         return this._instance
     }
     /**
-     * getAllUsers method take care about fetching all visible user data from the db
-     * @returns {UserEntity} returns with all UserEntity via userRepository
+     * getAllUsers method lists every user, with only the fields that others may see
+     * @returns {Pick<UserEntity, 'id' | 'name'>[]}
      */
     @loggedMethod('lists all users')
-    public async getAllUsers(): Promise<UserEntity[]> {
+    public async getAllUsers(): Promise<Pick<UserEntity, 'id' | 'name'>[]> {
         const users = await this.userRepository.find()
-        return users
+        return users.map(({ id, name }) => ({ id, name }))
     }
 }

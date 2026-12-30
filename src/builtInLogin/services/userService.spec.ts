@@ -27,12 +27,9 @@ describe('UserService', () => {
         beforeEach(() => {
             userServiceInstance = new UserService(userRepository as unknown as UserRepository)
         })
-        describe('userRepository find', () => {
-            it('should be called in order to list all users', async () => {
-                await userServiceInstance.getAllUsers()
-                expect(userRepository.find.calledOnce).to.be.true
-            })
+        it('should send only the id and the name of every user', async () => {
+            userRepository.find.resolves([{ _id: 'internal', id: '1', name: 'jdoe', email: 'jdoe@example.com' }])
+            expect(await userServiceInstance.getAllUsers()).to.deep.equal([{ id: '1', name: 'jdoe' }])
         })
-
     })
 })
