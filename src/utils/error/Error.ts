@@ -49,7 +49,7 @@ export class ConflictError extends Error {
 
 /**
  * ForbiddenError class will be instantiated when the caller is authenticated but is not
- * allowed to act on this resource - e.g. a user deleting someone else's review
+ * allowed to act on this resource - e.g. a user deleting something of somebody else
  */
 export class ForbiddenError extends Error {
     readonly publicMessage: string

@@ -20,11 +20,9 @@ export class RepositoryFactory {
     repositories: IRepositories = {} as any
 
     create() {
-        // ================================================================
-        // [BUSINESS] Register your domain repositories here.
-        // When bootstrapping a new app: remove the movie case below and add your own.
-        // ================================================================
-        switch (process.env.MOVIE_DB_TYPE) { // [EXAMPLE]
+        // [BUSINESS] Register your repositories here, one switch per database.
+        // [EXAMPLE] start
+        switch (process.env.MOVIE_DB_TYPE) {
             case 'mongo':
                 this.repositories.Movie = new MovieRepository(MovieModel)
                 this.repositories.Review = new ReviewRepository(ReviewModel)
@@ -33,6 +31,7 @@ export class RepositoryFactory {
             default:
                 throw new Error('movie database type is unknown')
         }
+        // [EXAMPLE] end
     }
 
 }
@@ -41,9 +40,9 @@ function initRepositories() {
     factory.create()
     return factory.repositories
 }
-const repositories = initRepositories()
+export const repositories = initRepositories()
 
-// [EXAMPLE] Remove and add your own domain repository exports
-export const movieRepository = repositories.Movie
-export const reviewRepository = repositories.Review
-export const viewingRepository = repositories.Viewing
+// [BUSINESS] Export every repository here, for the getInstance() of the services.
+export const movieRepository = repositories.Movie // [EXAMPLE]
+export const reviewRepository = repositories.Review // [EXAMPLE]
+export const viewingRepository = repositories.Viewing // [EXAMPLE]

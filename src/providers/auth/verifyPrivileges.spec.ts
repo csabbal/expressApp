@@ -3,7 +3,7 @@ import sinon, { SinonStub } from 'sinon'
 import { verifyPrivileges } from './verifyPrivileges'
 
 describe('verifyPrivileges', () => {
-    const needed = [{ component: 'movie', privilege: 'read' }]
+    const needed = [{ component: 'file', privilege: 'read' }]
     let res: any
     let next: SinonStub
 
@@ -15,7 +15,7 @@ describe('verifyPrivileges', () => {
     })
 
     it('should call next when the user has the needed privilege', () => {
-        run({ id: '1', permissions: [{ component: 'movie', privilege: 'read' }] })
+        run({ id: '1', permissions: [{ component: 'file', privilege: 'read' }] })
         expect(next.calledOnce).to.be.true
     })
 
@@ -25,7 +25,7 @@ describe('verifyPrivileges', () => {
     })
 
     it('should answer 403 when the privilege or the component does not match', () => {
-        const permissions = [{ component: 'movie', privilege: 'write' }, { component: 'file', privilege: 'read' }]
+        const permissions = [{ component: 'file', privilege: 'write' }, { component: 'other', privilege: 'read' }]
         run({ id: '1', permissions })
         expect(next.called).to.be.false
         expect(res.status.calledOnceWith(403)).to.be.true

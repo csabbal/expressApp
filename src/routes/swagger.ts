@@ -17,10 +17,10 @@ const oidcScopes = {
 export function createSwaggerDocument(env: NodeJS.ProcessEnv = process.env) {
     const {
         PROTOCOL: protocol, URL: url, PORT: port,
-        OIDC_ISSUER: issuer, BUILT_IN_LOGIN: builtInLogin, DMS_API_URL: dmsUrl
+        OIDC_ISSUER: issuer, DMS_API_URL: dmsUrl
     } = env
     const { name, version, description } = packageJson
-    const isBuiltInLoginOn = builtInLogin === 'true'
+    const isBuiltInLoginOn = env.BUILT_IN_LOGIN === 'true' // [BUILT-IN LOGIN]
 
     return swaggerJsDoc({
         definition: {
@@ -29,7 +29,7 @@ export function createSwaggerDocument(env: NodeJS.ProcessEnv = process.env) {
             servers: [{ url: `${protocol}://${url}:${port}` }],
             // One tag per resource, ordered as the routes are mounted
             tags: [
-                ...(isBuiltInLoginOn ? [{ name: 'Auth', description: 'Built-in login, signup and users' }] : []),
+                ...(isBuiltInLoginOn ? [{ name: 'Auth', description: 'Built-in login' }] : []), // [BUILT-IN LOGIN]
                 { name: 'Movie', description: 'The movie catalog' }, // [EXAMPLE]
                 { name: 'Review', description: 'The reviews of a movie' }, // [EXAMPLE]
                 { name: 'Viewing', description: 'What the caller watches' }, // [EXAMPLE]
@@ -63,8 +63,8 @@ export function createSwaggerDocument(env: NodeJS.ProcessEnv = process.env) {
         },
         // the routes that need the DMS are not mounted without it
         apis: [
-            dmsUrl ? './src/routes/*.ts' : './src/routes/!(file|movieImage).ts',
-            ...(isBuiltInLoginOn ? ['./src/builtInLogin/routes/*.ts'] : [])
+            ...(isBuiltInLoginOn ? ['./src/builtInLogin/routes/*.ts'] : []), // [BUILT-IN LOGIN]
+            dmsUrl ? './src/routes/*.ts' : './src/routes/!(file|*Image).ts'
         ]
     })
 }

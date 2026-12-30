@@ -24,7 +24,7 @@ describe('built-in login', () => {
         app.use(express.json())
         addPassportToApp(app)
         const router = express.Router()
-        router.get('/protected', requireJwt, verifyPrivileges([{ component: 'movie', privilege: 'read' }]),
+        router.get('/protected', requireJwt, verifyPrivileges([{ component: 'file', privilege: 'read' }]),
             (req, res) => { res.json(req.user) })
         // added after the routes, as in src/index.ts
         addBuiltInLogin(tokenLogins, router)
@@ -36,7 +36,7 @@ describe('built-in login', () => {
         const user = { id: 'user-1', name: 'jdoe', email: 'jdoe@example.com', password, jwtSecureCode: 'secure-code' }
         sandbox.stub(userRepository, 'findOne').resolves(user as any)
         sandbox.stub(userPermissionsRepository, 'findOne')
-            .resolves({ permissions: [{ component: 'movie', privilege: 'read' }] } as any)
+            .resolves({ permissions: [{ component: 'file', privilege: 'read' }] } as any)
     })
     afterEach(() => {
         sandbox.restore()

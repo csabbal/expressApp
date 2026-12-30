@@ -47,6 +47,7 @@ export default defineConfig([
       "@typescript-eslint/no-empty-object-type": "off",
     },
   },
+  // [EXAMPLE] start
   // Seed data has long, one-entry-per-line literals — line length isn't meaningful here
   {
     files: ["scripts/seedMovies.ts"],
@@ -54,4 +55,5 @@ export default defineConfig([
       "max-len": "off",
     },
   },
+  // [EXAMPLE] end
 ]);

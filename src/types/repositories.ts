@@ -39,16 +39,13 @@ export interface IRepository<T extends IEntity = IEntity> {
     increment(filter: Partial<T>, field: NumericKeys<T>, by?: number): Promise<void>
 }
 
-// [EXAMPLE] Remove and add your own domain repository interfaces
-export interface IMovieRepository<T extends MovieEntity=MovieEntity> extends IRepository<T> {}
-export interface IReviewRepository<T extends ReviewEntity=ReviewEntity> extends IRepository<T> {}
-export interface IViewingRepository<T extends ViewingEntity=ViewingEntity> extends IRepository<T> {}
+// [BUSINESS] Add the interface of every repository here.
+export interface IMovieRepository<T extends MovieEntity=MovieEntity> extends IRepository<T> {} // [EXAMPLE]
+export interface IReviewRepository<T extends ReviewEntity=ReviewEntity> extends IRepository<T> {} // [EXAMPLE]
+export interface IViewingRepository<T extends ViewingEntity=ViewingEntity> extends IRepository<T> {} // [EXAMPLE]
 
 export interface IRepositories {
-    // ================================================================
-    // [BUSINESS] Add your domain repository types here.
-    // When bootstrapping a new app: remove the [EXAMPLE] lines below and add your own.
-    // ================================================================
+    // [BUSINESS] Add every repository here.
     Movie?: IMovieRepository<MovieEntity> // [EXAMPLE]
     Review?: IReviewRepository<ReviewEntity> // [EXAMPLE]
     Viewing?: IViewingRepository<ViewingEntity> // [EXAMPLE]

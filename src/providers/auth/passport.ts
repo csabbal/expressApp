@@ -25,10 +25,11 @@ export class TokenLogins {
      */
     assertAny() {
         if (this.names.length === 0) {
-            throw new Error(
-                'no login is configured: set OIDC_ISSUER and OIDC_AUDIENCE for the external login, ' +
-                'or BUILT_IN_LOGIN=true for the built-in one'
-            )
+            const options = [
+                'OIDC_ISSUER and OIDC_AUDIENCE for the external login',
+                'BUILT_IN_LOGIN=true for the built-in one' // [BUILT-IN LOGIN]
+            ]
+            throw new Error(`no login is configured: set ${options.join(', or ')}`)
         }
     }
 

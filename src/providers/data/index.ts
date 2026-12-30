@@ -28,16 +28,17 @@ export class DataSourceFactory {
  * Every database the app talks to is registered here, uniformly, by name -
  * there is no "the primary one" special case, just entries in this map. Add a
  * new database by adding a new entry, nothing else in this file changes.
- * (The built-in login registers its own database, see builtInLogin/dataSource.ts.)
+ * The built-in login registers its own, see builtInLogin/dataSource.ts. [BUILT-IN LOGIN]
  *
- * Built at module load, not lazily: entity schema files (Movie/...) call
+ * Built at module load, not lazily: entity schema files (src/entities) call
  * getConnection(name) and register models on it eagerly at import time. ES
  * module imports fully resolve before src/index.ts's own body - its
  * initDataSource calls included - ever runs, so every DataSource's Connection
  * object has to exist by then regardless.
  */
 const dataSourceProperties: Record<string, DatabaseProperties> = {
-    // [EXAMPLE] backs the Movie resource
+    // [BUSINESS] Register your databases here.
+    // [EXAMPLE] start
     movie: {
         type: process.env.MOVIE_DB_TYPE,
         host: process.env.MOVIE_DB_HOST,
@@ -46,6 +47,7 @@ const dataSourceProperties: Record<string, DatabaseProperties> = {
         password: process.env.MOVIE_DB_PASSWORD,
         database: process.env.MOVIE_DB_DATABASE
     }
+    // [EXAMPLE] end
 }
 
 export const dataSources: Record<string, DataSource> = {}

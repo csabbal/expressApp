@@ -17,9 +17,9 @@ Object.assign(process.env, {
     PROTOCOL: 'https',
     URL: 'localhost',
     LOG_LEVEL: 'error',
-    GOOGLE_CLIENT_ID: 'test-client',
-    GOOGLE_CLIENT_SECRET: 'test-secret',
-    JWT_SECRET: 'test-jwt-secret',
-    ...database('AUTH'),
-    ...database('MOVIE')
+    GOOGLE_CLIENT_ID: 'test-client', // [BUILT-IN LOGIN]
+    GOOGLE_CLIENT_SECRET: 'test-secret', // [BUILT-IN LOGIN]
+    JWT_SECRET: 'test-jwt-secret', // [BUILT-IN LOGIN]
+    ...database('AUTH'), // [BUILT-IN LOGIN]
+    ...database('MOVIE'), // [EXAMPLE]
 })

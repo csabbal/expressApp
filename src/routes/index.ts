@@ -22,11 +22,7 @@ if (isDmsConfigured) router.use('/file', fileRouter)
 // [INFRASTRUCTURE] the databases this app opened and their status, for FlowStory
 router.get('/flowstory/resources', requireJwt, resourcesHandler)
 
-// ================================================================
-// [BUSINESS] Register your domain routes here.
-// When bootstrapping a new app: remove the [EXAMPLE] imports at the top and lines
-// below, then add your own routes following the same pattern.
-// ================================================================
+// [BUSINESS] Register your routes here.
 if (isDmsConfigured) router.use('/movie/image', movieImageRouter) // [EXAMPLE]
 router.use('/movie/:movieId/review', reviewRouter) // [EXAMPLE]
 router.use('/movie', movieRouter) // [EXAMPLE]

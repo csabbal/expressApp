@@ -44,7 +44,7 @@ const app: Application = express()
 app.use(bodyParser.json())
 app.use(cors())
 
-// init the logins: the external one if it is configured, the built-in one if it is switched on
+// init the logins that are configured
 addPassportToApp(app)
 addExternalLogin(tokenLogins)
 if (process.env.BUILT_IN_LOGIN === 'true') { // [BUILT-IN LOGIN]

@@ -11,10 +11,10 @@ import request from 'supertest'
 import { SignupController } from '../builtInLogin/controllers/signupController' // [BUILT-IN LOGIN]
 import { UserRepository } from '../builtInLogin/repositories/User.repository' // [BUILT-IN LOGIN]
 import { SignupService } from '../builtInLogin/services/signupService' // [BUILT-IN LOGIN]
-import { MovieController } from '../controllers/movieController'
-import { MovieRepository } from '../repositories/Movie.repository'
+import { MovieController } from '../controllers/movieController' // [EXAMPLE]
+import { MovieRepository } from '../repositories/Movie.repository' // [EXAMPLE]
 import router from '../routes/index'
-import { MovieService } from '../services/movieService'
+import { MovieService } from '../services/movieService' // [EXAMPLE]
 
 describe('flowStory', () => {
     let logDir: string
@@ -29,6 +29,7 @@ describe('flowStory', () => {
         if (logDir) fs.rmSync(logDir, { recursive: true, force: true })
     })
 
+    // [EXAMPLE] start
     it('should record the calls of a request from the controller to the repository', async () => {
         start()
         const model = { findOne: sinon.stub().resolves(null), db: { name: 'movie' }, collection: { name: 'movies' } }
@@ -46,6 +47,7 @@ describe('flowStory', () => {
                 'MovieRepository.findOne'])
         expect(starts[3].resource).to.deep.equal({ kind: 'database', name: 'movie', table: 'movies' })
     })
+    // [EXAMPLE] end
 
     // [BUILT-IN LOGIN] start
     it('should never write a password or a secure code to the log, not even with every input recorded', async () => {

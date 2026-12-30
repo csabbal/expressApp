@@ -45,20 +45,19 @@ describe('data source registry', () => {
     let sandbox: SinonSandbox
     beforeEach(() => {
         sandbox = sinon.createSandbox()
+        registerDataSource('extra', {
+            type: 'mongo', host: 'host', port: 'port', user: 'user', password: 'password', database: 'extra'
+        })
     })
     afterEach(() => {
         sandbox.restore()
+        delete dataSources.extra
     })
 
     describe('initDataSource', () => {
         it('should call buildDataSource on the registered DataSource for the given name', async () => {
-            const buildDataSourceStub = sandbox.stub(dataSources.movie, 'buildDataSource').resolves()
-            await initDataSource('movie')
-            expect(buildDataSourceStub.calledOnce).to.be.true
-        })
-        it('should treat every registered data source the same way', async () => {
-            const buildDataSourceStub = sandbox.stub(dataSources.movie, 'buildDataSource').resolves()
-            await initDataSource('movie')
+            const buildDataSourceStub = sandbox.stub(dataSources.extra, 'buildDataSource').resolves()
+            await initDataSource('extra')
             expect(buildDataSourceStub.calledOnce).to.be.true
         })
         it('should throw for an unregistered data source name', async () => {
@@ -71,26 +70,11 @@ describe('data source registry', () => {
         })
     })
 
-    describe('registerDataSource', () => {
-        it('should add a database that is then used like the others', () => {
-            const properties = {
-                type: 'mongo', host: 'host', port: 'port', user: 'user', password: 'password', database: 'extra'
-            }
-            const dataSource = registerDataSource('extra', properties)
-            try {
-                expect(dataSources.extra).to.equal(dataSource)
-                expect(getConnection('extra')).to.equal(dataSource.getConnection())
-            } finally {
-                delete dataSources.extra
-            }
-        })
-    })
-
     describe('getConnection', () => {
         it('should return the connection from the registered DataSource for the given name', () => {
             const fakeConnection = {} as any
-            sandbox.stub(dataSources.movie, 'getConnection').returns(fakeConnection)
-            expect(getConnection('movie')).to.equal(fakeConnection)
+            sandbox.stub(dataSources.extra, 'getConnection').returns(fakeConnection)
+            expect(getConnection('extra')).to.equal(fakeConnection)
         })
     })
 })
