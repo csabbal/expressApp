@@ -13,7 +13,10 @@ node .claude/skills/bootstrap-express-app/bootstrap.mjs \
   --dir ../shop-api --name shop-api --description "Products and orders" --login external
 ```
 
-`--login` is `external` (tokens of the `oauth` service), `built-in` (own users) or `both`. `/add-resource` then adds the resources.
+`--login` is `external` (tokens of the `oauth` service), `built-in` (own users) or `both`. `--with <name>` adds optional parts. The folder
+must be empty, or hold only `PRD/` and its git repository. `/add-resource` then adds the resources.
+
+What the template can do and what is missing: [CAPABILITIES.md](CAPABILITIES.md).
 
 **The examples** show three ways of building an endpoint: `Movie` (the normal case), `Review` (belongs to a movie and an author) and
 `Viewing` (something that starts and ends).

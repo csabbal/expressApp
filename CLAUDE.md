@@ -10,7 +10,8 @@ layers, file names, login, logging, error handling and test style. It never take
 
 - `/bootstrap-express-app` creates a new app from this template, without the examples and their database.
 - `/add-resource` adds a resource to an app, following one of the three examples.
-- `TODO.md` lists what the template still lacks. Update it when a point is done.
+- `CAPABILITIES.md` lists what the template can do, how it is switched on, and what is missing. Update it with every change.
+- `docs/solutions/` explains every later change of the template: why, how it works, what was tested.
 
 Markers say what the bootstrap removes. They stand at the end of a line, or around a block with `start` and `end`:
 
@@ -19,11 +20,13 @@ Markers say what the bootstrap removes. They stand at the end of a line, or arou
 | `[EXAMPLE]` | belongs to `Movie`, `Review` or `Viewing`; removed from every new app |
 | `[TEMPLATE]` | is only about this template; removed from every new app |
 | `[BUILT-IN LOGIN]` | removed when the new app uses only the external login |
+| the marker of an optional part | removed unless the part is chosen with `--with`; see `parts.mjs` next to the script |
 | `[BUSINESS]` | the place for an app's own code; stays |
 | `[INFRASTRUCTURE]` | needed by every app; stays |
 
 Mark new code of an example in the same way. A new example file must match a pattern in
-`.claude/skills/bootstrap-express-app/bootstrap.mjs`. After a change of the markers, create an app with the script and run its checks.
+`.claude/skills/bootstrap-express-app/bootstrap.mjs`. After a change of the markers or the script, run
+`node --test .claude/skills/bootstrap-express-app/`, create an app with the script and run its checks.
 <!-- [TEMPLATE] end -->
 
 ## How we work
@@ -94,7 +97,8 @@ Layered architecture: routes → controllers → services → repositories. Foll
 | Belongs to something | `Review`: `/movie/:movieId/review` | it can not exist without its parent, and has an author. The parent must exist (404); others may read it but not change it (403); deleting the parent deletes it |
 | Process | `Viewing`: `POST /start`, `PUT /:id/end` | something starts, has a state and ends. A wrong state answers 409; records of others answer 404, as if they did not exist |
 
-The code of the examples is in the template, `expressApp`, normally next to this folder (`../expressApp`).
+The code of the examples and the skill `add-resource` are in the template, `expressApp`, normally next to this folder
+(`../expressApp`).
 
 A service uses the service of another resource, not its repository. The only exception avoids a circle: the parent deletes its
 children through their repositories, because their services already use the parent's.
