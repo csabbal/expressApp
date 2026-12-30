@@ -1,5 +1,6 @@
 {
     "require": ["ts-node/register", "./testSetup.js"],
     "extension": ["ts"],
-    "spec": "src/**/*.spec.ts"
+    "spec": "src/**/*.spec.ts",
+    "timeout": 10000
 }

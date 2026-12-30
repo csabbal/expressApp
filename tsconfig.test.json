@@ -3,5 +3,8 @@
     "compilerOptions": {
       "module": "CommonJS"
     },
+    "ts-node": {
+      "files": true
+    },
     "include": ["src/**/*.spec.ts"]
 }
