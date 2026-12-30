@@ -146,7 +146,7 @@ All logging goes through `@flowstory/node`, set up once in `src/index.ts`. There
   `connectAxios`.
 - `FLOWSTORY_ENABLED=true` adds callers, inputs, outputs and durations to the log (development only). `LOG_LEVEL` is the level.
 - Every answer has the header `FlowStory-Request-Id`; the lines of that request in `logs/` carry the same ID.
-- **Updating the package:** it is not on npm. Run `npm run build && npm pack` in `flowStory/packages/node`, copy the `.tgz` to
+- **Updating the package:** it is not on npm. Run `npm run build && npm pack` in `flowStory/node`, copy the `.tgz` to
   `vendor/`, then `npm install ./vendor/<file>`.
 
 ## Commands
