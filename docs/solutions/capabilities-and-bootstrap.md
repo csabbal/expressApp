@@ -20,7 +20,7 @@ Approval: **waiting for the user**. It is approved when it is merged into `main`
 ## How it works
 
 **`CAPABILITIES.md`** has two parts: what the base can do (where it is, how an app gets it) and what is missing. The gaps are those of
-`TODO.md`, checked in the code again. Three were added: lists without a highest `limit`, Kafka, and the key that is still in git.
+`TODO.md`, checked in the code again. Two were added: lists without a highest `limit`, and Kafka.
 
 **`parts.mjs`** describes each optional part: its marker, files, packages and scripts. What is not chosen is removed, by the same way
 that already removed the built-in login. The built-in login is now described there too, so there is one way and not two:
@@ -73,7 +73,10 @@ The first two calls belong to the built-in login. With the external login they d
 - `both` was not started, and no token of the `oauth` service was used.
 - The Docker images were not built. This change does not touch them.
 
-## Open
+## The key of the template
 
-`keys/server.key` is still tracked in this repository, which is public. `9edfbb6` meant to stop that, but added only `.gitkeep`. An app
-that uses this key should get a new one.
+`keys/server.key` and `keys/server.cert` were tracked in this repository, which is public. `9edfbb6` meant to stop that, but added only
+`.gitkeep`. The last commit of this branch takes them out of git; the files stay on the computer, and `.gitignore` keeps them out. A fresh
+clone has no key: create one as in `README.md`.
+
+**The old key stays readable in the history**, so it must not protect anything. Create a new one wherever it is used.

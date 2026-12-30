@@ -46,8 +46,6 @@ described here and in `CLAUDE.md`, and works in a new app made with `/bootstrap-
 - [ ] **Allow only known websites (CORS).** Every website may call the API now. Read the allowed addresses from a setting
 - [ ] **Security headers** (`helmet`), tested together with the Swagger page
 - [ ] **Check the type of uploaded files.** Only the size and the number are limited
-- [ ] **Take `keys/server.key` and `keys/server.cert` out of git.** They are still tracked, although `.gitignore` names them. New apps do
-      not get them
 
 **Operation**
 
