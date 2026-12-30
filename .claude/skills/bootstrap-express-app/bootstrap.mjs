@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const LEFT_OUT = [
-    /^docs\//, /^PRD\//,
+    /^docs\//, /^PRD\//, /^TODO\.md$/,
     /^\.claude\/skills\/bootstrap-express-app\//,
     // [EXAMPLE]
     /^src\/.*\b(movie|review|viewing)[^/]*$/i, /^src\/entities\/schemas\.spec\.ts$/, /^src\/repositories\/index\.spec\.ts$/,

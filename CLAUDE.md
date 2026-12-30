@@ -10,6 +10,7 @@ layers, file names, login, logging, error handling and test style. It never take
 
 - `/bootstrap-express-app` creates a new app from this template, without the examples and their database.
 - `/add-resource` adds a resource to an app, following one of the three examples.
+- `TODO.md` lists what the template still lacks. Update it when a point is done.
 
 Markers say what the bootstrap removes. They stand at the end of a line, or around a block with `start` and `end`:
 
