@@ -21,6 +21,8 @@ initFlowStory({
   // every capability used in a @component has to be listed here
   capabilities: {
     movies: 'the movie catalog', // [EXAMPLE]
+    reviews: 'what users write about a movie', // [EXAMPLE]
+    viewings: 'who watches what, from start to end', // [EXAMPLE]
     'file-storage': 'uploading and downloading files',
     login: 'logging in with a password or Google', // [BUILT-IN LOGIN]
     accounts: 'signing up and listing users', // [BUILT-IN LOGIN]

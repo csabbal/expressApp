@@ -1,4 +1,6 @@
-import { MovieEntity } from "./Movie"
+import { MovieEntity } from "./Movie" // [EXAMPLE]
+import { ReviewEntity } from "./Review" // [EXAMPLE]
+import { ViewingEntity } from "./Viewing" // [EXAMPLE]
 
 
 export interface IEntity {
@@ -33,16 +35,21 @@ export interface IRepository<T extends IEntity = IEntity> {
     countWithParams(data?: FindOptions<T>, scope?: Partial<T>): Promise<number>
     updateOne(filter: Partial<T>, data: Partial<T>): Promise<T|null>
     deleteOne(filter: Partial<T>): Promise<T|null>
+    deleteMany(filter: Partial<T>): Promise<number>
     increment(filter: Partial<T>, field: NumericKeys<T>, by?: number): Promise<void>
 }
 
 // [EXAMPLE] Remove and add your own domain repository interfaces
 export interface IMovieRepository<T extends MovieEntity=MovieEntity> extends IRepository<T> {}
+export interface IReviewRepository<T extends ReviewEntity=ReviewEntity> extends IRepository<T> {}
+export interface IViewingRepository<T extends ViewingEntity=ViewingEntity> extends IRepository<T> {}
 
 export interface IRepositories {
     // ================================================================
     // [BUSINESS] Add your domain repository types here.
-    // When bootstrapping a new app: remove Movie below and add your own.
+    // When bootstrapping a new app: remove the [EXAMPLE] lines below and add your own.
     // ================================================================
     Movie?: IMovieRepository<MovieEntity> // [EXAMPLE]
+    Review?: IReviewRepository<ReviewEntity> // [EXAMPLE]
+    Viewing?: IViewingRepository<ViewingEntity> // [EXAMPLE]
 }

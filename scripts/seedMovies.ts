@@ -12,7 +12,7 @@ dotenv.config()
  * used to seed the movies collection. `image` is left null — there is no
  * uploaded file backing these records, unlike movies created via the API.
  */
-type MovieSeed = Omit<MovieEntity, 'id' | 'image'>
+type MovieSeed = Omit<MovieEntity, 'id' | 'image' | 'timesWatched'>
 
 const topMovies: MovieSeed[] = [
     { title: 'The Godfather', description: 'The aging patriarch of an organized crime dynasty transfers control to his reluctant son.', releaseDate: '1972-03-24', rating: 9.2, genre: 'Crime', duration: '175 min', director: 'Francis Ford Coppola' },
@@ -79,7 +79,7 @@ async function seed() {
     console.log(`Deleted ${deletedCount} existing movie(s).`)
 
     const seeded = await MovieModel.insertMany(
-        topMovies.map(movie => ({ ...movie, id: uuidv4(), image: null }))
+        topMovies.map(movie => ({ ...movie, id: uuidv4(), image: null, timesWatched: 0 }))
     )
     console.log(`Inserted ${seeded.length} movie(s).`)
 

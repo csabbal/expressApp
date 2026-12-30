@@ -1,16 +1,13 @@
 import mongoose from 'mongoose'
-import {MovieEntity } from '../types/Movie'
+import { MovieEntity } from '../types/Movie'
 import { getConnection } from '../providers/data'
 
-/**
- * Initialization a mongoose schema to store the movies
- */
 const MovieSchema = new mongoose.Schema({
   id: {
     required: true,
     type: String
   },
- title: {
+  title: {
     required: true,
     type: String
   },
@@ -18,8 +15,8 @@ const MovieSchema = new mongoose.Schema({
     required: true,
     type: String
   },
+  // the id of the file in the DMS. Not required: null means that the movie has no image
   image: {
-    required: false,
     type: String,
     default: null
   },
@@ -42,7 +39,13 @@ const MovieSchema = new mongoose.Schema({
   director: {
     required: true,
     type: String
+  },
+  timesWatched: {
+    type: Number,
+    default: 0
   }
 })
+
+MovieSchema.index({ id: 1 }, { unique: true })
 
 export const MovieModel = getConnection('movie').model<MovieEntity>('Movie', MovieSchema)

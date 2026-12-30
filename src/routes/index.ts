@@ -1,6 +1,8 @@
 import express from 'express'
-import movieRouter from './movie'
-import movieImageRouter from './movieImage'
+import movieRouter from './movie' // [EXAMPLE]
+import movieImageRouter from './movieImage' // [EXAMPLE]
+import reviewRouter from './review' // [EXAMPLE]
+import viewingRouter from './viewing' // [EXAMPLE]
 import fileRouter from './file' // [INFRASTRUCTURE]
 import { isDmsConfigured } from '../providers/dms/DmsClient'
 import { resourcesHandler } from '@flowstory/node'
@@ -22,10 +24,12 @@ router.get('/flowstory/resources', requireJwt, resourcesHandler)
 
 // ================================================================
 // [BUSINESS] Register your domain routes here.
-// When bootstrapping a new app: remove the movie import at the top and the line
+// When bootstrapping a new app: remove the [EXAMPLE] imports at the top and lines
 // below, then add your own routes following the same pattern.
 // ================================================================
 if (isDmsConfigured) router.use('/movie/image', movieImageRouter) // [EXAMPLE]
+router.use('/movie/:movieId/review', reviewRouter) // [EXAMPLE]
 router.use('/movie', movieRouter) // [EXAMPLE]
+router.use('/viewing', viewingRouter) // [EXAMPLE]
 
 export default router

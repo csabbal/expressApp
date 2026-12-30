@@ -82,4 +82,10 @@ describe('Repository', () => {
         expect(model.updateOne.args.map((args: any[]) => args[1])).to.deep.equal(
             [{ $inc: { amount: 1 } }, { $inc: { amount: -2 } }])
     })
+
+    it('deleteMany should answer with the number of deleted documents', async () => {
+        model.deleteMany = sandbox.stub().resolves({ deletedCount: 4 })
+        expect(await repository.deleteMany({ title: 'a' })).to.equal(4)
+        expect(model.deleteMany.calledOnceWith({ title: 'a' })).to.be.true
+    })
 })

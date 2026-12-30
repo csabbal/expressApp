@@ -30,7 +30,9 @@ export function createSwaggerDocument(env: NodeJS.ProcessEnv = process.env) {
             // One tag per resource, ordered as the routes are mounted
             tags: [
                 ...(isBuiltInLoginOn ? [{ name: 'Auth', description: 'Built-in login, signup and users' }] : []),
-                { name: 'Movie', description: 'Movie (example)' },
+                { name: 'Movie', description: 'The movie catalog' }, // [EXAMPLE]
+                { name: 'Review', description: 'The reviews of a movie' }, // [EXAMPLE]
+                { name: 'Viewing', description: 'What the caller watches' }, // [EXAMPLE]
                 ...(dmsUrl ? [{ name: 'File', description: 'File upload and download - stored in the DMS' }] : [])
             ],
             // every endpoint takes a token of any configured login, unless it says `security: []`

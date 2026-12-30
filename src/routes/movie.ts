@@ -10,179 +10,104 @@ const movieController = MovieController.getInstance()
 
 /**
  * @swagger
+ * components:
+ *   schemas:
+ *     MovieInput:
+ *       type: object
+ *       required: [title, description, releaseDate, rating, genre, duration, director]
+ *       properties:
+ *         title:
+ *           type: string
+ *           maxLength: 200
+ *           example: Inception
+ *         description:
+ *           type: string
+ *           maxLength: 2000
+ *           example: A thief steals secrets through dream-sharing technology.
+ *         releaseDate:
+ *           type: string
+ *           format: date
+ *           example: '2010-07-16'
+ *         rating:
+ *           type: number
+ *           minimum: 0
+ *           maximum: 10
+ *           example: 8.8
+ *         genre:
+ *           type: string
+ *           example: Science Fiction
+ *         duration:
+ *           type: string
+ *           example: 148 min
+ *         director:
+ *           type: string
+ *           example: Christopher Nolan
+ *     Movie:
+ *       allOf:
+ *         - $ref: '#/components/schemas/MovieInput'
+ *         - type: object
+ *           properties:
+ *             id:
+ *               type: string
+ *               format: uuid
+ *             image:
+ *               type: string
+ *               nullable: true
+ *               description: the id of the file in the DMS
+ *             timesWatched:
+ *               type: integer
+ *               description: how many viewings were ended
+ */
+
+/**
+ * @swagger
  * /api/movie/all:
  *   get:
- *     summary: Retrieve a list of movies
+ *     summary: List one page of the movies
  *     tags: [Movie]
+ *     parameters:
+ *       - $ref: '#/components/parameters/limit'
+ *       - $ref: '#/components/parameters/offset'
+ *       - in: query
+ *         name: filter
+ *         schema:
+ *           type: string
+ *         description: a text to search for in every field
+ *       - in: query
+ *         name: sort
+ *         schema:
+ *           type: string
+ *           example: '{"field":"title","direction":"asc"}'
+ *         description: one field and its direction
  *     responses:
  *       200:
- *         description: A list of movies
+ *         description: one page of the movies
  *         content:
  *           application/json:
  *             schema:
- *               type: array
- *               items:
- *                 type: object
- *                 properties:
- *                   id:
- *                     type: integer
- *                     example: 1
- *                   title:
- *                     type: string
- *                     example: Inception
- *                   director:
- *                     type: string
- *                     example: Christopher Nolan
- *                   releaseDate:
- *                     type: integer
- *                     example: 2010.07.16
- *                   genre:
- *                     type: string
- *                     example: Science Fiction
- *                   rating:
- *                     type: number
- *                     format: float
- *                     example: 8.8
+ *               type: object
+ *               properties:
+ *                 items:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Movie'
+ *                 totalCount:
+ *                   type: integer
+ *                   description: how many there are on all pages
+ *       400:
+ *         description: a value is missing or wrong
  */
 router.get('/all',
     requireJwt,
     verifyPrivileges([{ component: 'movie', privilege: 'read' }]),
-    movieController.getAllMovies.bind(movieController)
-)
-
-/**
- * @swagger
- * /api/movie/pageCount:
- *   get:
- *     summary: Retrieve the total page count list of movies
- *     tags: [Movie]
- *     parameters:
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           example: 50
- *         description: The maximum number of movies to return
- *       - in: query
- *         name: filter
- *         schema:
- *           type: string
- *           example: Spielberg
- *         description: filtering the movie list
- *       - in: query
- *         name: sort
- *         schema:
- *           type: array
- *           items:
- *             type: object
- *             properties:
- *               field:
- *                 type: string
- *                 example: rating
- *                 description: The field by which to sort the movies (e.g., title, releaseDate, rating)
- *               direction:
- *                 type: string
- *                 enum: [asc, desc]
- *                 example: desc
- *                 description: The order in which to sort the movies (ascending or descending)
- *         description: The sorting options for the movies, including field and order
- *     responses:
- *       200:
- *         description: A number of total page count
- *         content:
- *           application/json:
- *             schema:
- *               type: number
- */
-router.get('/pageCount',
-    requireJwt,
-    verifyPrivileges([{ component: 'movie', privilege: 'read' }]),
-    movieController.getMoviesPageCount.bind(movieController)
-)
-
-/**
- * @swagger
- * /api/movie/list:
- *   get:
- *     summary: Retrieve a list of movies
- *     tags: [Movie]
- *     parameters:
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           example: 50
- *         description: The maximum number of movies to return
- *       - in: query
- *         name: filter
- *         schema:
- *           type: string
- *           example: Spielberg
- *         description: filtering the movie list
- *       - in: query
- *         name: offset
- *         schema:
- *           type: integer
- *           example: 0
- *         description: The number of movies to skip before starting to collect the result set
- *       - in: query
- *         name: sort
- *         schema:
- *           type: array
- *           items:
- *             type: object
- *             properties:
- *               field:
- *                 type: string
- *                 example: rating
- *                 description: The field by which to sort the movies (e.g., title, releaseDate, rating)
- *               direction:
- *                 type: string
- *                 enum: [asc, desc]
- *                 example: desc
- *                 description: The order in which to sort the movies (ascending or descending)
- *         description: The sorting options for the movies, including field and order
- *     responses:
- *       200:
- *         description: A list of movies
- *         content:
- *           application/json:
- *             schema:
- *               type: array
- *               items:
- *                 type: object
- *                 properties:
- *                   id:
- *                     type: integer
- *                     example: 1
- *                   title:
- *                     type: string
- *                     example: Inception
- *                   director:
- *                     type: string
- *                     example: Christopher Nolan
- *                   releaseDate:
- *                     type: integer
- *                     example: 2010.07.16
- *                   genre:
- *                     type: string
- *                     example: Science Fiction
- *                   rating:
- *                     type: number
- *                     format: float
- *                     example: 8.8
- */
-router.get('/list',
-    requireJwt,
-    verifyPrivileges([{ component: 'movie', privilege: 'read' }]),
-    movieController.getMovies.bind(movieController)
+    movieController.getAll.bind(movieController)
 )
 
 /**
  * @swagger
  * /api/movie/{id}:
  *   get:
- *     summary: Retrieve a concrete movie
+ *     summary: Get one movie
  *     tags: [Movie]
  *     parameters:
  *       - in: path
@@ -190,196 +115,115 @@ router.get('/list',
  *         required: true
  *         schema:
  *           type: string
- *         description: The id of the movie to retrieve
+ *         description: the id of the movie
  *     responses:
  *       200:
- *         description: a movie
+ *         description: the movie
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: integer
- *                   example: 1
- *                 title:
- *                   type: string
- *                   example: Inception
- *                 director:
- *                   type: string
- *                   example: Christopher Nolan
- *                 releaseDate:
- *                   type: integer
- *                   example: 2010.07.16
- *                 genre:
- *                   type: string
- *                   example: Science Fiction
- *                 rating:
- *                   type: number
- *                   format: float
- *                   example: 8.8
+ *               $ref: '#/components/schemas/Movie'
  *       404:
- *         description: Movie not found
+ *         description: movie not found
  */
 router.get('/:id',
     requireJwt,
     verifyPrivileges([{ component: 'movie', privilege: 'read' }]),
-    movieController.getMovieById.bind(movieController)
-)
-
-/**
- * @swagger
- * /api/movie/{id}:
- *   put:
- *     summary: Update a concrete movie
- *     tags: [Movie]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: The id of the movie to update
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               title:
- *                 type: string
- *                 example: Inception
- *               description:
- *                 type: string
- *                 example: A thief who steals corporate secrets through dream-sharing technology.
- *               image:
- *                 type: string
- *                 description: id of a file uploaded via POST /api/movie/{id}/image
- *                 example: 3f1c9b2a-6f7e-4a1d-9c3e-2b7a5d6e8f10
- *               director:
- *                 type: string
- *                 example: Christopher Nolan
- *               releaseDate:
- *                 type: string
- *                 example: 2010-07-16
- *               genre:
- *                 type: string
- *                 example: Science Fiction
- *               duration:
- *                 type: string
- *                 example: 148 min
- *               rating:
- *                 type: number
- *                 format: float
- *                 example: 8.8
- *     responses:
- *       200:
- *         description: the updated movie
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: integer
- *                   example: 1
- *                 title:
- *                   type: string
- *                   example: Inception
- *                 director:
- *                   type: string
- *                   example: Christopher Nolan
- *                 releaseDate:
- *                   type: integer
- *                   example: 2010.07.16
- *                 genre:
- *                   type: string
- *                   example: Science Fiction
- *                 rating:
- *                   type: number
- *                   format: float
- *                   example: 8.8
- *       404:
- *         description: Movie not found
- */
-router.put('/:id',
-    requireJwt,
-    verifyPrivileges([{ component: 'movie', privilege: 'write' }]),
-    movieController.updateMovie.bind(movieController)
+    movieController.getById.bind(movieController)
 )
 
 /**
  * @swagger
  * /api/movie:
  *   post:
- *     summary: Create a new movie
+ *     summary: Create a movie
  *     tags: [Movie]
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             properties:
- *               title:
- *                 type: string
- *                 example: Inception
- *               description:
- *                 type: string
- *                 example: A thief who steals corporate secrets through dream-sharing technology.
- *               image:
- *                 type: string
- *                 description: id of a file uploaded via POST /api/movie/{id}/image
- *                 example: 3f1c9b2a-6f7e-4a1d-9c3e-2b7a5d6e8f10
- *               director:
- *                 type: string
- *                 example: Christopher Nolan
- *               releaseDate:
- *                 type: string
- *                 example: 2010-07-16
- *               genre:
- *                 type: string
- *                 example: Science Fiction
- *               duration:
- *                 type: string
- *                 example: 148 min
- *               rating:
- *                 type: number
- *                 format: float
- *                 example: 8.8
+ *             $ref: '#/components/schemas/MovieInput'
  *     responses:
  *       201:
  *         description: the created movie
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: integer
- *                   example: 1
- *                 title:
- *                   type: string
- *                   example: Inception
- *                 director:
- *                   type: string
- *                   example: Christopher Nolan
- *                 releaseDate:
- *                   type: integer
- *                   example: 2010.07.16
- *                 genre:
- *                   type: string
- *                   example: Science Fiction
- *                 rating:
- *                   type: number
- *                   format: float
- *                   example: 8.8
+ *               $ref: '#/components/schemas/Movie'
+ *       400:
+ *         description: a value is missing or wrong
  */
 router.post('/',
     requireJwt,
     verifyPrivileges([{ component: 'movie', privilege: 'write' }]),
-    movieController.createMovie.bind(movieController)
+    movieController.create.bind(movieController)
+)
+
+/**
+ * @swagger
+ * /api/movie/{id}:
+ *   put:
+ *     summary: Replace the fields of a movie
+ *     tags: [Movie]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: the id of the movie
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/MovieInput'
+ *     responses:
+ *       200:
+ *         description: the changed movie
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Movie'
+ *       400:
+ *         description: a value is missing or wrong
+ *       404:
+ *         description: movie not found
+ */
+router.put('/:id',
+    requireJwt,
+    verifyPrivileges([{ component: 'movie', privilege: 'write' }]),
+    movieController.update.bind(movieController)
+)
+
+/**
+ * @swagger
+ * /api/movie/{id}:
+ *   delete:
+ *     summary: Delete a movie with its reviews and viewings
+ *     tags: [Movie]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: the id of the movie
+ *     responses:
+ *       200:
+ *         description: the deleted movie
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Movie'
+ *       404:
+ *         description: movie not found
+ */
+router.delete('/:id',
+    requireJwt,
+    verifyPrivileges([{ component: 'movie', privilege: 'write' }]),
+    movieController.delete.bind(movieController)
 )
 
 export default router

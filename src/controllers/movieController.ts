@@ -1,13 +1,12 @@
+import { component, loggedMethod } from '@flowstory/node'
 import express from 'express'
 import { MovieService } from '../services/movieService'
-import { listRequestParams, MovieEntity } from '../types/Movie'
-import { component, describe, info, loggedMethod } from '@flowstory/node'
-import _ from 'lodash'
-import { BadRequestError } from '../utils/error/Error'
 import { AppRequest } from '../types/CustomExpress'
+import { BadRequestError } from '../utils/error/Error'
+import { parseMovieInput, parseMovieListParams } from '../utils/movieInput'
 
 /**
- * This class is about to provides all requests of the user related endpoints via user service 
+ * This class is about to provide all requests of the movie related endpoints via movie service
  */
 @component({
     name: 'MovieController',
@@ -27,132 +26,82 @@ export class MovieController {
     }
 
     /**
-     * This controller method has only one task is to call movieService getAllMovies function
-     * in order for fetching all movies form the movie repository
-     * @param {Request} req 
-     * @param {Response} res 
-     * @param {NextFunction} next 
+     * getAll answers with one page of movies and the totalCount, selected by limit, offset, filter and sort
+     * @param {Request} req
+     * @param {Response} res
+     * @param {NextFunction} next
      */
-    @loggedMethod('answers with all movies')
-    public async getAllMovies(req: express.Request, res: express.Response, next: express.NextFunction) {
+    @loggedMethod('answers with one page of movies')
+    public async getAll(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
-            const movies: MovieEntity[] = await this.movieService.getAllMovies()
-            res.json(movies)
+            res.json(await this.movieService.getAll(parseMovieListParams(req.query)))
         } catch (e) {
             next(e)
         }
     }
 
     /**
-     * This controller method is about to call movieService getMovies function with paramaters taken as querystring
-     * but before that it perform all of validations what it makes sens on the querystring paramaters
-     * @param {Request} req 
-     * @param {Response} res 
-     * @param {NextFunction} next 
-     */
-    @loggedMethod('answers with the movies matching the query')
-    public async getMovies(req: express.Request, res: express.Response, next: express.NextFunction) {
-        try {
-            const params = req.query as unknown as listRequestParams
-            // if the sort is not an array, then convert it to an array
-            if (params.sort && !Array.isArray(params.sort)) {
-                params.sort = [params.sort]
-            }
-            info('params ' + describe(params))
-            // checking the querystring paramaters
-            if (_.isNaN(params.limit)) throw new BadRequestError('limit is not a number')
-            if (_.isNaN(params.offset)) throw new BadRequestError('offset is not a number')
-            if (!_.isArray(params.sort)) throw new BadRequestError('sort is not an array')
-
-            // calling the movieService getMovies function with the querystring paramaters
-            const movies: MovieEntity[] = await this.movieService.getMovies(params)
-            res.json(movies)
-        } catch (e) {
-            next(e)
-        }
-    }
-
-    /**
-     * This controller method is about to call movieService getMoviesPagecount with paramaters taken as querystring
-     * to get the total number of pages of the potential records based on the query
-     * @param {Request} req 
-     * @param {Response} res 
-     * @param {NextFunction} next 
-     */
-    @loggedMethod('answers with the number of pages')
-    public async getMoviesPageCount(req: express.Request, res: express.Response, next: express.NextFunction) {
-        try {
-            const params = req.query as unknown as listRequestParams
-            // if the sort is not an array, then convert it to an array
-            if (params.sort && !Array.isArray(params.sort)) {
-                params.sort = [params.sort]
-            }
-            info('params ' + describe(params))
-            // checking the querystring paramaters
-            if (_.isNaN(params.limit)) throw new BadRequestError('limit is not a number')
-            if (!_.isArray(params?.sort || [])) throw new BadRequestError('sort is not an array')
-
-            // calling the movieService getMovies function with the querystring paramaters
-            const moviesPageCount: number = await this.movieService.getMoviesPageCount(params)
-            res.json(moviesPageCount)
-        } catch (e) {
-            next(e)
-        }
-    }
-
-    /**
-     * This controller method is about to call movieService getMovieById function with id param
-     * but before that it perform all of validations what it makes sens on the querystring paramaters
-     * @param {Request} req 
-     * @param {Response} res 
-     * @param {NextFunction} next 
+     * getById answers with the movie of the path
+     * @param {Request} req
+     * @param {Response} res
+     * @param {NextFunction} next
      */
     @loggedMethod('answers with one movie')
-    public async getMovieById(req: express.Request, res: express.Response, next: express.NextFunction) {
+    public async getById(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
-            const { id } = req.params
-            const movie: MovieEntity | null = await this.movieService.getMovieById(id)
-            res.json(movie)
+            res.json(await this.movieService.getById(req.params.id))
         } catch (e) {
             next(e)
         }
     }
 
     /**
-     * This controller method is about to call movieService updateMovie function with id param and the request body
+     * create answers 201 with the created movie
      * @param {Request} req
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('changes a movie from the body')
-    public async updateMovie(req: express.Request, res: express.Response, next: express.NextFunction) {
+    @loggedMethod('creates a movie from the validated body')
+    public async create(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
-            const { id } = req.params
-            const movie: MovieEntity | null = await this.movieService.updateMovie(id, req.body)
-            res.json(movie)
+            res.status(201).json(await this.movieService.create(parseMovieInput(req.body)))
         } catch (e) {
             next(e)
         }
     }
 
     /**
-     * This controller method is about to call movieService createMovie function with the request body
+     * update answers with the changed movie
      * @param {Request} req
      * @param {Response} res
      * @param {NextFunction} next
      */
-    @loggedMethod('creates a movie from the body')
-    public async createMovie(req: express.Request, res: express.Response, next: express.NextFunction) {
+    @loggedMethod('changes the movie of the path')
+    public async update(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
-            const movie: MovieEntity = await this.movieService.createMovie(req.body)
-            res.status(201).json(movie)
+            res.json(await this.movieService.update(req.params.id, parseMovieInput(req.body)))
         } catch (e) {
             next(e)
         }
     }
 
     /**
-     * This controller method is about to call movieService uploadImage function with id param and the uploaded file
+     * delete answers with the deleted movie
+     * @param {Request} req
+     * @param {Response} res
+     * @param {NextFunction} next
+     */
+    @loggedMethod('deletes the movie of the path')
+    public async delete(req: express.Request, res: express.Response, next: express.NextFunction) {
+        try {
+            res.json(await this.movieService.delete(req.params.id))
+        } catch (e) {
+            next(e)
+        }
+    }
+
+    /**
+     * uploadImage stores the file taken from multer and answers with the movie
      * @param {Request} req
      * @param {Response} res
      * @param {NextFunction} next
@@ -160,19 +109,17 @@ export class MovieController {
     @loggedMethod('stores the image of a movie')
     public async uploadImage(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
-            const { id } = req.params
             if (!req.file) throw new BadRequestError('image file is required')
-            const userId = (req as AppRequest).user.id
+            const uploadedBy = (req as AppRequest).user.id
             const authorizationHeader = req.headers.authorization as string
-            const movie = await this.movieService.uploadImage(id, req.file, userId, authorizationHeader)
-            res.json(movie)
+            res.json(await this.movieService.uploadImage(req.params.id, req.file, uploadedBy, authorizationHeader))
         } catch (e) {
             next(e)
         }
     }
 
     /**
-     * This controller method streams a movie's image bytes, resolved via movieService
+     * downloadImage streams the image of the movie from the DMS
      * @param {Request} req
      * @param {Response} res
      * @param {NextFunction} next
@@ -180,10 +127,9 @@ export class MovieController {
     @loggedMethod('streams the image of a movie')
     public async downloadImage(req: express.Request, res: express.Response, next: express.NextFunction) {
         try {
-            const { id } = req.params
             const quality = req.query.quality === 'low' ? 'low' : 'high'
             const authorizationHeader = req.headers.authorization as string
-            const target = await this.movieService.downloadImage(id, quality, authorizationHeader)
+            const target = await this.movieService.downloadImage(req.params.id, quality, authorizationHeader)
             res.type(target.mimeType)
             target.stream.on('error', (err) => next(err))
             target.stream.pipe(res)

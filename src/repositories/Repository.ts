@@ -111,6 +111,12 @@ export class Repository<T extends IEntity = IEntity> implements IRepository<T> {
         return await this.model.findOneAndDelete(filter)
     }
 
+    @loggedMethod('deletes all matching documents')
+    async deleteMany(filter: Partial<T>): Promise<number> {
+        const { deletedCount } = await this.model.deleteMany(filter as any)
+        return deletedCount
+    }
+
     /**
      * Adds by to a numeric field of the matching document with $inc, atomically on the server,
      * so concurrent increments are never lost the way a read-modify-write would lose them
